@@ -1,0 +1,1497 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Um espaço seu — Diário de acolhimento</title>
+<style>
+:root {
+  --bg: #f8f5f3;
+  --bg-pattern: radial-gradient(circle at 12% 18%, rgba(232, 215, 238, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(247, 224, 218, 0.45) 0%, transparent 45%);
+  --bg-image: none;
+  --paper: rgba(255, 255, 255, 0.88);
+  --paper-solid: #ffffff;
+  --ink: #332c38;
+  --muted: #6f6473;
+  --line: rgba(130, 102, 138, 0.14);
+  --lilac: #f3eaf7;
+  --accent: #6d4c7d;
+  --accent-soft: rgba(109, 76, 125, 0.12);
+  --hover: #ebdcef;
+  --field: rgba(253, 251, 252, 0.92);
+  --warning: #fdf6ec;
+  --focus: #7c5292;
+  --shadow: 0 10px 30px -10px rgba(68, 46, 78, 0.08);
+  --cover-bg: linear-gradient(125deg, #efe1f3 0%, #f6e7ec 52%, #fbeee6 100%);
+  --cover-image: none;
+  --cover-ink: #332c38;
+  --cover-muted: #5a4e60;
+}
+
+/* Temas de Fundo */
+[data-theme="pessego"] {
+  --bg: #fbf6f2;
+  --bg-pattern: radial-gradient(circle at 15% 15%, rgba(250, 221, 205, 0.55) 0%, transparent 50%),
+                radial-gradient(circle at 85% 85%, rgba(246, 232, 215, 0.5) 0%, transparent 50%);
+  --accent: #9c5a49;
+  --accent-soft: rgba(156, 90, 73, 0.12);
+  --lilac: #faede7;
+  --focus: #9c5a49;
+}
+
+[data-theme="salvia"] {
+  --bg: #f3f7f4;
+  --bg-pattern: radial-gradient(circle at 20% 20%, rgba(208, 228, 214, 0.5) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(226, 236, 224, 0.5) 0%, transparent 50%);
+  --accent: #496e5b;
+  --accent-soft: rgba(73, 110, 91, 0.12);
+  --lilac: #e6f0ea;
+  --focus: #496e5b;
+}
+
+[data-theme="areia"] {
+  --bg: #f7f4ee;
+  --bg-pattern: radial-gradient(circle at 15% 20%, rgba(235, 224, 206, 0.55) 0%, transparent 50%),
+                radial-gradient(circle at 85% 75%, rgba(242, 234, 220, 0.55) 0%, transparent 50%);
+  --accent: #7a6248;
+  --accent-soft: rgba(122, 98, 72, 0.12);
+  --lilac: #f0eadf;
+  --focus: #7a6248;
+}
+
+[data-theme="noite"] {
+  --bg: #1b181e;
+  --bg-pattern: radial-gradient(circle at 15% 20%, rgba(74, 52, 84, 0.35) 0%, transparent 50%),
+                radial-gradient(circle at 85% 80%, rgba(58, 44, 62, 0.35) 0%, transparent 50%);
+  --paper: rgba(38, 33, 42, 0.88);
+  --paper-solid: #26212a;
+  --ink: #f3edf4;
+  --muted: #c2b5c4;
+  --line: rgba(216, 174, 234, 0.15);
+  --lilac: #362a3b;
+  --accent: #d7aee8;
+  --accent-soft: rgba(215, 174, 232, 0.15);
+  --hover: #47374e;
+  --field: rgba(30, 26, 34, 0.9);
+  --warning: #362d22;
+  --focus: #d7aee8;
+  --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: var(--bg-image), var(--bg-pattern);
+  background-size: cover, auto;
+  background-position: center, center;
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background-color 0.4s ease, color 0.3s ease;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+.layout {
+  max-width: 1260px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* Barra Lateral Acolhedora */
+.side {
+  padding: 36px 22px;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lilac);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font-size: 22px;
+  animation: breathe 7s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.nav { display: flex; flex-direction: column; gap: 6px; }
+.nav button {
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  min-height: 46px;
+  color: var(--muted);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav button:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.nav button[aria-current="page"] {
+  background: var(--lilac);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.side-whisper {
+  margin-top: auto;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--lilac);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.side-whisper strong {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+main {
+  padding: 36px 52px 80px;
+  max-width: 1010px;
+  width: 100%;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 26px;
+  letter-spacing: 0.04em;
+}
+
+.status {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--paper);
+  backdrop-filter: blur(10px);
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #779c75;
+}
+
+/* Capa do Diário & Hero */
+.journal-cover {
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--paper);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  margin-bottom: 28px;
+}
+
+.cover-banner {
+  height: 170px;
+  background-color: #eadbec;
+  background-image: var(--cover-image), var(--cover-bg);
+  background-size: cover, cover;
+  background-position: center, center;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 18px 28px;
+}
+
+.cover-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(25, 18, 28, 0.32), transparent 65%);
+  pointer-events: none;
+}
+
+.cover-badge {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.85);
+  color: #332c38;
+  backdrop-filter: blur(8px);
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.cover-edit-btn {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.85);
+  color: #332c38;
+  border: 0;
+  backdrop-filter: blur(8px);
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.cover-edit-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.hero-body {
+  padding: 34px 38px 38px;
+  position: relative;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+}
+
+.hero-body h1 {
+  font: normal clamp(32px, 4.5vw, 46px)/1.15 Georgia, serif;
+  letter-spacing: -0.025em;
+  margin: 12px 0 14px;
+}
+
+.hero-body p {
+  max-width: 580px;
+  color: var(--muted);
+  font-size: 16.5px;
+  margin: 0 0 26px;
+}
+
+.sanctuary-quote {
+  border-left: 3px solid var(--accent);
+  padding: 4px 0 4px 16px;
+  margin: 0 0 26px;
+  font-family: Georgia, serif;
+  font-style: italic;
+  color: var(--ink);
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.btn {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 20px;
+  min-height: 46px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.btn:hover {
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+[data-theme="noite"] .btn {
+  color: #1b181e;
+}
+
+.btn.secondary {
+  background: var(--paper-solid);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.btn.secondary:hover {
+  background: var(--lilac);
+}
+
+.btn.danger {
+  background: transparent;
+  border-color: #c27878;
+  color: #b04b4b;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 34px 0 16px;
+  gap: 10px;
+}
+.section-head h2, .page-head h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.section-head h2 { font-size: 24px; margin: 0; }
+.hint { font-size: 14px; color: var(--muted); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: var(--paper);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  text-align: left;
+  min-height: 165px;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+button.card { width: 100%; }
+.card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--lilac);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+.card strong { display: block; font-size: 16px; }
+.card p { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--paper);
+  backdrop-filter: blur(10px);
+  padding: 18px 22px;
+  border-radius: 0 16px 16px 0;
+  margin-top: 24px;
+  font-size: 14.5px;
+  box-shadow: var(--shadow);
+}
+.note strong { display: block; margin-bottom: 4px; color: var(--accent); }
+
+.page-head { margin-bottom: 26px; }
+.page-head h1 { font-size: 36px; line-height: 1.18; margin: 8px 0 10px; }
+.page-head p { color: var(--muted); margin: 0; font-size: 16px; }
+
+.panel {
+  background: var(--paper);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 30px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+.panel h2 { font-family: Georgia, serif; font-weight: 400; font-size: 21px; margin: 0 0 6px; }
+.panel .desc { font-size: 14.5px; color: var(--muted); margin: 0 0 22px; }
+
+.field { margin: 22px 0; }
+.field:last-child { margin-bottom: 0; }
+label, .label { display: block; font-weight: 600; margin-bottom: 8px; }
+.sub { display: block; font-weight: 400; font-size: 14px; color: var(--muted); margin-top: 3px; }
+
+input[type=date], input[type=text], input[type=email], input[type=password], textarea {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  width: 100%;
+  min-height: 46px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+input[type=date] { max-width: 230px; }
+textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+textarea.long { min-height: 190px; }
+
+.energy { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.energy label { margin: 0; position: relative; cursor: pointer; }
+.energy input { position: absolute; opacity: 0; }
+.energy span {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--field);
+  border-radius: 12px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+.energy input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+[data-theme="noite"] .energy input:checked + span { color: #1b181e; }
+
+.energy-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+.small { font-size: 14px; color: var(--muted); }
+
+.checks { display: grid; gap: 12px; }
+.checks label {
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.checks input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+.history-item {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.history-item:last-child { border: 0; }
+.history-item strong { display: block; }
+.history-item button { white-space: nowrap; }
+.empty { color: var(--muted); }
+
+details summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 8px 0;
+}
+.question { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.question:last-child { border: 0; }
+.question strong { color: var(--accent); font-size: 14px; }
+.question p { margin: 4px 0; }
+
+.privacy { background: var(--warning); border-left: 3px solid #c4924e; }
+.hidden, [hidden] { display: none !important; }
+.notice { min-height: 1.4em; font-size: 14px; color: var(--accent); margin-top: 10px; }
+.footer { font-size: 13px; color: var(--muted); margin-top: 40px; text-align: center; }
+
+/* Grade de Personalização (Capa e Fundo) */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.swatch {
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  background: var(--field);
+  text-align: left;
+  transition: all 0.2s ease;
+}
+.swatch:hover { transform: translateY(-2px); border-color: var(--accent); }
+.swatch.active {
+  border-color: var(--accent);
+  background: var(--lilac);
+  font-weight: 700;
+}
+.swatch-preview {
+  height: 46px;
+  border-radius: 9px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.swatch span {
+  display: block;
+  font-size: 13px;
+}
+
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--accent);
+  background: var(--lilac);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.file-btn input { display: none; }
+
+.screen { animation: show 0.25s ease; }
+@keyframes show {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Login */
+.auth-shell { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.auth-card {
+  width: min(100%, 480px);
+  padding: 38px;
+  background: var(--paper);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+.auth-card h1 { font: normal 34px/1.15 Georgia, serif; margin: 12px 0; }
+.auth-card > p { color: var(--muted); }
+.auth-card .btn { width: 100%; }
+.signout { margin-top: 8px; }
+
+@media (max-width: 820px) {
+  .layout { display: block; }
+  .side {
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    gap: 14px;
+  }
+  .nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .nav button { font-size: 14px; padding: 9px 12px; min-height: 40px; }
+  .side-whisper { display: none; }
+  main { padding: 24px 16px 60px; }
+  .cover-banner { height: 135px; padding: 14px 18px; }
+  .hero-body { padding: 24px 22px 28px; }
+  .cards { grid-template-columns: 1fr; gap: 12px; }
+  .card { min-height: 0; padding: 20px; }
+  .panel { padding: 22px; }
+  .energy { gap: 5px; }
+  .auth-card { padding: 26px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN -->
+<section id="loginScreen" class="auth-shell">
+  <div class="auth-card">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✽</span>
+      <span>Um espaço seu<small>diário de acolhimento</small></span>
+    </div>
+    <div class="eyebrow" style="margin-top:28px">Um lugar seguro para respirar</div>
+    <h1>Entre no seu diário</h1>
+    <p>Aqui não há pressa, julgamento ou cobrança. Use sua conta de acesso para entrar.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Senha</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn" id="loginBtn">Entrar no meu espaço</button>
+      <p id="loginNotice" role="alert" class="notice"></p>
+    </form>
+    <div class="note privacy">
+      <strong>Ambiente de teste</strong>
+      Não escreva relatos reais ou dados sensíveis até que a segurança e a privacidade sejam verificadas.
+    </div>
+  </div>
+</section>
+
+<!-- APLICATIVO PRINCIPAL -->
+<div class="layout" id="app" hidden>
+  <aside class="side">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✽</span>
+      <span>Um espaço seu<small>diário de acolhimento</small></span>
+    </div>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <button type="button" data-go="inicio" aria-current="page">✽ Início</button>
+      <button type="button" data-go="diario">✎ Meu diário</button>
+      <button type="button" data-go="historico">▤ Meus registros</button>
+      <button type="button" data-go="apoio">♡ Mapa de apoio</button>
+      <button type="button" data-go="aparencia">☼ Capa e fundo</button>
+      <button type="button" data-go="privacidade">◈ Privacidade</button>
+    </nav>
+
+    <div class="side-whisper">
+      <strong>Lembrete gentil</strong>
+      Você não precisa dar conta de tudo hoje. Escrever uma linha — ou apenas respirar aqui — já basta.
+    </div>
+
+    <button class="btn secondary signout" id="signOut">Sair da conta</button>
+  </aside>
+
+  <main>
+    <div class="top">
+      <span>UM REFÚGIO NO SEU RITMO</span>
+      <span class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="saveStatus" role="status">Aguardando sincronização</span>
+      </span>
+    </div>
+
+    <!-- INÍCIO COM CAPA PERSONALIZÁVEL -->
+    <section id="inicio" class="screen">
+      <div class="journal-cover">
+        <div class="cover-banner" id="coverBanner">
+          <span class="cover-badge" id="coverTagDisplay">Meu refúgio diário</span>
+          <button type="button" class="cover-edit-btn" data-go="aparencia">✎ Personalizar capa e fundo</button>
+        </div>
+        <div class="hero-body">
+          <div class="eyebrow">Acolhimento sem pressa</div>
+          <h1 id="coverTitleDisplay">Este espaço é seu.</h1>
+          <p>Um lugar silencioso para soltar o peso do dia, organizar o que dói e existir sem precisar dar explicações.</p>
+          <blockquote class="sanctuary-quote" id="coverQuoteDisplay">
+            “Você não precisa ter as palavras certas. Só precisa de um lugar onde possa ser quem é hoje.”
+          </blockquote>
+          <button class="btn" data-go="diario">Começar meu check-in →</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Por onde quer começar?</h2>
+        <span class="hint">Escolha o que fizer sentido agora</span>
+      </div>
+
+      <div class="cards">
+        <button class="card" data-go="diario">
+          <span class="card-icon" aria-hidden="true">✎</span>
+          <strong>Fazer meu check-in</strong>
+          <p>Um pequeno encontro com o que você sente hoje.</p>
+        </button>
+        <button class="card" data-go="historico">
+          <span class="card-icon" aria-hidden="true">▤</span>
+          <strong>Meus registros</strong>
+          <p>Revisite as páginas que você já escreveu, sem julgamento.</p>
+        </button>
+        <button class="card" data-go="apoio">
+          <span class="card-icon" aria-hidden="true">♡</span>
+          <strong>Meu mapa de apoio</strong>
+          <p>Deixe por perto o que acalma e quem pode estender a mão.</p>
+        </button>
+      </div>
+
+      <div class="note">
+        <strong>Aqui não há nota nem avaliação.</strong>
+        Pular perguntas, deixar campos em branco ou fechar a página e voltar outro dia também faz parte do cuidado.
+      </div>
+
+      <div class="note privacy">
+        <strong>Sobre suas respostas</strong>
+        Seus registros são salvos na sua conta. Nesta fase de testes, utilize apenas dados fictícios. <a href="#privacidade" data-go="privacidade">Saiba mais</a>
+      </div>
+    </section>
+
+    <!-- MEU DIÁRIO -->
+    <section id="diario" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Um dia de cada vez</div>
+        <h1>Como você está hoje?</h1>
+        <p>Responda apenas ao que fizer sentido. O que ficar em branco também é respeitado.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Seu check-in</h2>
+        <p class="desc">Comece por aqui ou vá direto ao espaço livre.</p>
+
+        <div class="field">
+          <label for="date">Data do registro</label>
+          <input id="date" type="date">
+        </div>
+
+        <div class="field">
+          <span class="label" id="energy-label">Como está seu nível de energia agora?<span class="sub">Escolha um número, se quiser.</span></span>
+          <div class="energy" role="radiogroup" aria-labelledby="energy-label">
+            <label><input type="radio" name="energy" value="0"><span>0</span></label>
+            <label><input type="radio" name="energy" value="1"><span>1</span></label>
+            <label><input type="radio" name="energy" value="2"><span>2</span></label>
+            <label><input type="radio" name="energy" value="3"><span>3</span></label>
+            <label><input type="radio" name="energy" value="4"><span>4</span></label>
+            <label><input type="radio" name="energy" value="5"><span>5</span></label>
+          </div>
+          <div class="energy-ends">
+            <span>0 · No limite</span>
+            <span>5 · Com energia</span>
+          </div>
+          <button type="button" class="btn secondary" id="clearEnergy" style="margin-top:12px">Limpar escolha</button>
+        </div>
+
+        <div class="field">
+          <label for="weight">O que está pesando mais por dentro hoje?<span class="sub">Tristeza, cansaço, ansiedade ou nada específico.</span></label>
+          <textarea id="weight" placeholder="Se quiser, solte aqui..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="body">O que meu corpo está pedindo hoje?</label>
+          <textarea id="body" placeholder="Sono, água, silêncio, um abraço, pausa..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="pressure">Existe alguma cobrança que eu possa colocar em pausa hoje?</label>
+          <textarea id="pressure"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="smallThing">Uma coisa mínima que não piorou meu dia</label>
+          <textarea id="smallThing"></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Desabafo e respiro</h2>
+        <p class="desc">Escreva livremente. Não precisa fazer sentido para ninguém.</p>
+
+        <div class="field">
+          <label for="free">Espaço livre</label>
+          <textarea class="long" id="free" placeholder="Este espaço é todo seu..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="word">Se hoje fosse uma palavra, qual seria?</label>
+          <input type="text" id="word">
+        </div>
+
+        <div class="field">
+          <label for="advice">Um conselho gentil para mim amanhã</label>
+          <textarea id="advice"></textarea>
+        </div>
+
+        <details>
+          <summary>Preciso de uma pergunta gentil para começar</summary>
+          <div class="question"><strong>Alívio</strong><p>O que estou fingindo que está tudo bem, mas está me cansando por dentro?</p></div>
+          <div class="question"><strong>Pensamentos</strong><p>O pensamento mais alto sobre mim é um fato ou uma crítica dura demais?</p></div>
+          <div class="question"><strong>Companhia</strong><p>Quando me senti só e do que precisava naquele instante?</p></div>
+          <div class="question"><strong>Pequeno passo</strong><p>Há algo que eu possa dividir em um passo de apenas dois minutos?</p></div>
+          <div class="question"><strong>Limites</strong><p>A que ou a quem gostaria de dizer “hoje não consigo” sem culpa?</p></div>
+          <div class="question"><strong>Segurança</strong><p>Que lugar, objeto, música ou lembrança me traz um pouco de paz?</p></div>
+          <div class="question"><strong>Amanhã</strong><p>Qual é a menor coisa possível que posso esperar para amanhã?</p></div>
+        </details>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="saveEntry">Salvar registro</button>
+        <button type="button" class="btn secondary" data-go="historico">Ver meus registros</button>
+      </div>
+      <p class="notice" id="entryNotice" role="status"></p>
+    </section>
+
+    <!-- MEUS REGISTROS -->
+    <section id="historico" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Suas páginas</div>
+        <h1>Meus registros</h1>
+        <p>Um espaço para revisitar seus dias com gentileza.</p>
+      </div>
+      <div class="panel" id="historyList"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="newToday">Escrever hoje</button>
+      </div>
+    </section>
+
+    <!-- MAPA DE APOIO -->
+    <section id="apoio" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Para os dias difíceis</div>
+        <h1>Meu mapa de apoio</h1>
+        <p>Deixe por perto o que costuma aliviar um pouco o peso e quem pode estar com você.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Pequenas pausas que ajudam</h2>
+        <p class="desc">Marque o que funciona para você. Pode mudar sempre que quiser.</p>
+        <div class="checks" id="checks">
+          <label><input type="checkbox" value="musica"> Ouvir uma música ou som ambiente</label>
+          <label><input type="checkbox" value="banho"> Tomar um banho morno ou lavar o rosto</label>
+          <label><input type="checkbox" value="descanso"> Deitar ou descansar por alguns minutos</label>
+          <label><input type="checkbox" value="ar"> Ir até a janela ou respirar ar fresco</label>
+          <label><input type="checkbox" value="video"> Assistir a algo leve que eu já conheço</label>
+          <label><input type="checkbox" value="rabisco"> Rabiscar, apertar um travesseiro ou abraçar um animal</label>
+        </div>
+        <div class="field">
+          <label for="other">Outra coisa que me traz conforto</label>
+          <textarea id="other"></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Pessoas e canais seguros</h2>
+        <p class="desc">Durante o teste, use apenas nomes e contatos fictícios.</p>
+        <div class="field">
+          <label for="person1">Pessoa de confiança e contato</label>
+          <input type="text" id="person1">
+        </div>
+        <div class="field">
+          <label for="person2">Outra pessoa ou profissional e contato</label>
+          <input type="text" id="person2">
+        </div>
+        <div class="field">
+          <label for="helpPhrase">Como posso pedir ajuda sem precisar explicar tudo agora?</label>
+          <textarea id="helpPhrase" placeholder="Ex.: Hoje não estou bem, só preciso de companhia silenciosa."></textarea>
+        </div>
+        <button type="button" class="btn" id="saveSupport">Salvar meu mapa</button>
+        <p class="notice" id="supportNotice" role="status"></p>
+      </div>
+
+      <div class="note">
+        <strong>Você não precisa enfrentar tudo sozinho(a).</strong>
+        Este diário não substitui ajuda profissional. No Brasil, o CVV oferece apoio emocional gratuito pelo <a href="tel:188">188</a> e em <a href="https://cvv.org.br/" target="_blank" rel="noopener noreferrer">cvv.org.br</a>. Em emergência médica, ligue para o <a href="tel:192">SAMU 192</a>.
+      </div>
+    </section>
+
+    <!-- NOVA ABA: PERSONALIZAR CAPA E FUNDO -->
+    <section id="aparencia" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Deixe o espaço com a sua cara</div>
+        <h1>Capa e plano de fundo</h1>
+        <p>Escolha cores, texturas ou imagens que tragam sensação de paz e abrigo para você.</p>
+      </div>
+
+      <div class="panel">
+        <h2>1. Plano de fundo da página</h2>
+        <p class="desc">Escolha uma atmosfera de cor ou envie uma imagem sua para o fundo.</p>
+
+        <div class="swatch-grid" id="bgSwatches">
+          <button type="button" class="swatch active" data-bg-theme="padrao">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#f8f5f3,#eadcf0)"></div>
+            <span>Lavanda Sereno</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="pessego">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#fbf6f2,#f7d9c9)"></div>
+            <span>Pêssego Quente</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="salvia">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#f3f7f4,#cde0d3)"></div>
+            <span>Verde Sálvia</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="areia">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#f7f4ee,#e6dccb)"></div>
+            <span>Areia Aconchego</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="noite">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#1b181e,#3b2b42)"></div>
+            <span>Noite Estrelada</span>
+          </button>
+        </div>
+
+        <div class="field" style="margin-top:20px">
+          <div class="actions">
+            <label class="file-btn">
+              <span>+ Enviar imagem de fundo</span>
+              <input type="file" id="bgUpload" accept="image/*">
+            </label>
+            <button type="button" class="btn secondary" id="clearBgImg">Remover imagem de fundo</button>
+          </div>
+          <span class="sub">Dica: imagens suaves ou paisagens calmas deixam a leitura ainda mais confortável.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>2. Capa do seu diário</h2>
+        <p class="desc">Personalize a capa que aparece no topo da tela inicial.</p>
+
+        <div class="swatch-grid" id="coverSwatches">
+          <button type="button" class="swatch active" data-cover-preset="amanhecer">
+            <div class="swatch-preview" style="background:linear-gradient(125deg,#efe1f3,#f6e7ec,#fbeee6)"></div>
+            <span>Amanhecer Gentil</span>
+          </button>
+          <button type="button" class="swatch" data-cover-preset="brisa">
+            <div class="swatch-preview" style="background:linear-gradient(125deg,#dcebe3,#e9f2ec,#f6f4ea)"></div>
+            <span>Brisa no Jardim</span>
+          </button>
+          <button type="button" class="swatch" data-cover-preset="entardecer">
+            <div class="swatch-preview" style="background:linear-gradient(125deg,#f7dfd4,#f4d6df,#e7d8ee)"></div>
+            <span>Abraço de Fim de Tarde</span>
+          </button>
+          <button type="button" class="swatch" data-cover-preset="ceu">
+            <div class="swatch-preview" style="background:linear-gradient(125deg,#dce6f2,#e8e3f5,#f5eaf0)"></div>
+            <span>Céu Silencioso</span>
+          </button>
+        </div>
+
+        <div class="field" style="margin-top:20px">
+          <div class="actions">
+            <label class="file-btn">
+              <span>+ Enviar foto para a capa</span>
+              <input type="file" id="coverUpload" accept="image/*">
+            </label>
+            <button type="button" class="btn secondary" id="clearCoverImg">Usar capa ilustrada</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="customCoverTitle">Título da capa</label>
+          <input type="text" id="customCoverTitle" placeholder="Ex.: Este espaço é seu.">
+        </div>
+
+        <div class="field">
+          <label for="customCoverQuote">Frase de acolhimento na capa</label>
+          <textarea id="customCoverQuote" placeholder="Ex.: Você não precisa ter as palavras certas..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="saveAppearance">Salvar personalização</button>
+          <button type="button" class="btn secondary" data-go="inicio">Ver no início</button>
+        </div>
+        <p class="notice" id="appearanceNotice" role="status"></p>
+      </div>
+    </section>
+
+    <!-- PRIVACIDADE -->
+    <section id="privacidade" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Ambiente de teste</div>
+        <h1>Sobre seus dados</h1>
+        <p>Este diário está em desenvolvimento e ainda precisa de revisão de segurança.</p>
+      </div>
+      <div class="panel">
+        <h2>Como funciona</h2>
+        <p>Os registros e preferências visuais são enviados ao Supabase e vinculados à sua conta. As regras do banco procuram impedir que uma conta comum acesse os registros de outra.</p>
+        <p>Este é um protótipo para teste técnico: use somente dados fictícios.</p>
+        <div class="actions">
+          <button type="button" class="btn secondary" id="export">Baixar cópia dos meus dados</button>
+        </div>
+        <p class="small">A cópia é um arquivo sem criptografia. Guarde-a em local seguro.</p>
+        <p class="notice" id="backupNotice" role="status"></p>
+      </div>
+      <div class="panel">
+        <h2>Apagar registros</h2>
+        <p>Isso apaga o conteúdo do diário associado à conta, mas não exclui a conta.</p>
+        <button type="button" class="btn danger" id="deleteAll">Apagar meus registros</button>
+        <p class="notice" id="deleteNotice" role="status"></p>
+      </div>
+    </section>
+
+    <div class="footer">Feito para acolher, não para avaliar. · Um espaço seu</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const BASE = 'https://pjusbagyxvtstrxcpvmb.supabase.co';
+  const KEY = 'sb_publishable_JtZzZ6KFVUFLM_8vPZvP7A_BKBzLuoK';
+  const $ = id => document.getElementById(id);
+  const fields = ['weight', 'body', 'pressure', 'smallThing', 'free', 'word', 'advice'];
+  const sf = ['other', 'person1', 'person2', 'helpPhrase'];
+
+  const COVER_PRESETS = {
+    amanhecer: 'linear-gradient(125deg, #efe1f3 0%, #f6e7ec 52%, #fbeee6 100%)',
+    brisa: 'linear-gradient(125deg, #dcebe3 0%, #e9f2ec 52%, #f6f4ea 100%)',
+    entardecer: 'linear-gradient(125deg, #f7dfd4 0%, #f4d6df 52%, #e7d8ee 100%)',
+    ceu: 'linear-gradient(125deg, #dce6f2 0%, #e8e3f5 52%, #f5eaf0 100%)'
+  };
+
+  let data = { entries: {}, support: {}, prefs: {} };
+  let token = null, uid = null, expires = 0, timer = null, dirty = false, writePromise = null;
+
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  function status(msg) { $('saveStatus').textContent = msg; }
+
+  async function api(path, opts = {}) {
+    if (!token || Date.now() > expires - 10000) {
+      throw Error('Sessão expirada. Copie qualquer texto não salvo e entre novamente.');
+    }
+    let h = {
+      'apikey': KEY,
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      ...(opts.headers || {})
+    };
+    let r = await fetch(BASE + path, { ...opts, headers: h, cache: 'no-store' });
+    if (!r.ok) throw Error('Não foi possível acessar o servidor. Confira a conexão e tente novamente.');
+    return r;
+  }
+
+  /* Redimensiona imagem localmente para manter o JSON leve no Supabase */
+  function compressImage(file, maxW = 1400, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* Aplica fundo, capa e textos personalizados */
+  function applyPreferences() {
+    const p = data.prefs || {};
+    const theme = p.bgTheme || 'padrao';
+    if (theme === 'padrao') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+
+    document.documentElement.style.setProperty('--bg-image', p.bgImage ? `url("${p.bgImage}")` : 'none');
+
+    const coverPreset = COVER_PRESETS[p.coverPreset] || COVER_PRESETS.amanhecer;
+    document.documentElement.style.setProperty('--cover-bg', coverPreset);
+    document.documentElement.style.setProperty('--cover-image', p.coverImage ? `url("${p.coverImage}")` : 'none');
+
+    const title = (p.coverTitle && p.coverTitle.trim()) ? p.coverTitle.trim() : 'Este espaço é seu.';
+    const quote = (p.coverQuote && p.coverQuote.trim())
+      ? `“${p.coverQuote.trim().replace(/^["“]|["”]$/g, '')}”`
+      : '“Você não precisa ter as palavras certas. Só precisa de um lugar onde possa ser quem é hoje.”';
+
+    $('coverTitleDisplay').textContent = title;
+    $('coverQuoteDisplay').textContent = quote;
+
+    if ($('customCoverTitle')) $('customCoverTitle').value = p.coverTitle || '';
+    if ($('customCoverQuote')) $('customCoverQuote').value = p.coverQuote || '';
+
+    document.querySelectorAll('#bgSwatches .swatch').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.bgTheme === theme && !p.bgImage);
+    });
+    document.querySelectorAll('#coverSwatches .swatch').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.coverPreset === (p.coverPreset || 'amanhecer') && !p.coverImage);
+    });
+  }
+
+  function copyForm() {
+    let day = $('date').value;
+    if (!day) return;
+    let e = {};
+    for (const k of fields) e[k] = $(k).value;
+    e.energy = document.querySelector('input[name=energy]:checked')?.value ?? null;
+    if (fields.some(k => e[k].trim()) || e.energy !== null) data.entries[day] = e;
+    else delete data.entries[day];
+  }
+
+  function copySupport() {
+    sf.forEach(k => data.support[k] = $(k).value);
+    data.support.checks = [...document.querySelectorAll('#checks input:checked')].map(x => x.value);
+  }
+
+  function changed() {
+    dirty = true;
+    status('Alterações não salvas');
+    clearTimeout(timer);
+    timer = setTimeout(save, 600);
+  }
+
+  async function save() {
+    clearTimeout(timer);
+    if (!token) return false;
+    if (writePromise) {
+      await writePromise;
+      if (!dirty) return true;
+    }
+    if (!dirty) return true;
+
+    let snapshot = JSON.stringify({ usuario_id: uid, conteudo: data });
+    dirty = false;
+    status('Salvando...');
+
+    writePromise = (async () => {
+      try {
+        await api('/rest/v1/diarios?on_conflict=usuario_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: snapshot
+        });
+        if (!dirty) status('Salvo na conta');
+        return true;
+      } catch (e) {
+        dirty = true;
+        status('Não salvo — tente novamente');
+        $('entryNotice').textContent = e.message;
+        $('supportNotice').textContent = e.message;
+        $('appearanceNotice').textContent = e.message;
+        return false;
+      }
+    })();
+
+    let ok = await writePromise;
+    writePromise = null;
+    if (ok && dirty) return save();
+    return ok;
+  }
+
+  function clearForm() {
+    fields.forEach(k => $(k).value = '');
+    document.querySelectorAll('input[name=energy]').forEach(x => x.checked = false);
+  }
+
+  function loadEntry(day) {
+    clearForm();
+    let e = data.entries[day];
+    if (!e) return;
+    for (const k of fields) $(k).value = typeof e[k] === 'string' ? e[k] : '';
+    let r = document.querySelector(`input[name=energy][value="${String(e.energy)}"]`);
+    if (r) r.checked = true;
+  }
+
+  function loadSupport() {
+    for (const k of sf) $(k).value = typeof data.support[k] === 'string' ? data.support[k] : '';
+    document.querySelectorAll('#checks input').forEach(x => {
+      x.checked = Array.isArray(data.support.checks) && data.support.checks.includes(x.value);
+    });
+  }
+
+  function fmt(s) {
+    let [y, m, d] = s.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function history() {
+    let box = $('historyList');
+    box.textContent = '';
+    let dates = Object.keys(data.entries).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().reverse();
+    if (!dates.length) {
+      let p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = 'Você ainda não tem registros. Escreva quando sentir vontade.';
+      box.append(p);
+      return;
+    }
+    for (const date of dates) {
+      let e = data.entries[date],
+        row = document.createElement('div'),
+        info = document.createElement('div'),
+        title = document.createElement('strong'),
+        small = document.createElement('span'),
+        btn = document.createElement('button');
+      row.className = 'history-item';
+      small.className = 'small';
+      title.textContent = fmt(date);
+      small.textContent = e.word?.trim()
+        ? `Palavra do dia: “${e.word.trim()}”`
+        : (e.energy != null ? `Energia: ${e.energy}/5` : 'Registro livre');
+      btn.textContent = 'Abrir página';
+      btn.className = 'btn secondary';
+      btn.onclick = () => {
+        $('date').value = date;
+        loadEntry(date);
+        show('diario');
+      };
+      info.append(title, small);
+      row.append(info, btn);
+      box.append(row);
+    }
+  }
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(x => x.hidden = x.id !== id);
+    document.querySelectorAll('.nav button').forEach(x => {
+      x.toggleAttribute('aria-current', x.dataset.go === id);
+      if (x.dataset.go === id) x.setAttribute('aria-current', 'page');
+    });
+    if (id === 'historico') history();
+    if (id === 'apoio') loadSupport();
+    if (id === 'aparencia') applyPreferences();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      show(el.dataset.go);
+    });
+  });
+
+  $('date').value = today();
+  $('date').addEventListener('change', () => {
+    loadEntry($('date').value);
+    $('entryNotice').textContent = '';
+  });
+
+  fields.forEach(k => $(k).addEventListener('input', () => { copyForm(); changed(); }));
+  document.querySelectorAll('input[name=energy]').forEach(x => x.addEventListener('change', () => { copyForm(); changed(); }));
+  $('clearEnergy').onclick = () => {
+    document.querySelectorAll('input[name=energy]').forEach(x => x.checked = false);
+    copyForm();
+    changed();
+  };
+
+  $('saveEntry').onclick = async () => {
+    copyForm();
+    dirty = true;
+    if (await save()) $('entryNotice').textContent = 'Registro guardado com carinho na sua conta.';
+  };
+
+  sf.forEach(k => $(k).addEventListener('input', () => { copySupport(); changed(); }));
+  document.querySelectorAll('#checks input').forEach(x => x.addEventListener('change', () => { copySupport(); changed(); }));
+  $('saveSupport').onclick = async () => {
+    copySupport();
+    dirty = true;
+    if (await save()) $('supportNotice').textContent = 'Mapa de apoio salvo na sua conta.';
+  };
+
+  /* Eventos de Personalização */
+  document.querySelectorAll('#bgSwatches .swatch').forEach(btn => {
+    btn.onclick = () => {
+      data.prefs.bgTheme = btn.dataset.bgTheme;
+      data.prefs.bgImage = '';
+      applyPreferences();
+      changed();
+    };
+  });
+
+  $('bgUpload').onchange = async ev => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      data.prefs.bgImage = await compressImage(file, 1440, 0.75);
+      applyPreferences();
+      changed();
+      $('appearanceNotice').textContent = 'Imagem de fundo aplicada.';
+    } catch {
+      $('appearanceNotice').textContent = 'Não foi possível carregar essa imagem.';
+    }
+  };
+
+  $('clearBgImg').onclick = () => {
+    data.prefs.bgImage = '';
+    applyPreferences();
+    changed();
+  };
+
+  document.querySelectorAll('#coverSwatches .swatch').forEach(btn => {
+    btn.onclick = () => {
+      data.prefs.coverPreset = btn.dataset.coverPreset;
+      data.prefs.coverImage = '';
+      applyPreferences();
+      changed();
+    };
+  });
+
+  $('coverUpload').onchange = async ev => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      data.prefs.coverImage = await compressImage(file, 1200, 0.8);
+      applyPreferences();
+      changed();
+      $('appearanceNotice').textContent = 'Foto de capa aplicada.';
+    } catch {
+      $('appearanceNotice').textContent = 'Não foi possível carregar essa foto.';
+    }
+  };
+
+  $('clearCoverImg').onclick = () => {
+    data.prefs.coverImage = '';
+    applyPreferences();
+    changed();
+  };
+
+  $('customCoverTitle').oninput = () => {
+    data.prefs.coverTitle = $('customCoverTitle').value;
+    applyPreferences();
+    changed();
+  };
+
+  $('customCoverQuote').oninput = () => {
+    data.prefs.coverQuote = $('customCoverQuote').value;
+    applyPreferences();
+    changed();
+  };
+
+  $('saveAppearance').onclick = async () => {
+    dirty = true;
+    if (await save()) $('appearanceNotice').textContent = 'Capa e fundo salvos na sua conta.';
+  };
+
+  $('newToday').onclick = () => {
+    $('date').value = today();
+    loadEntry($('date').value);
+    show('diario');
+  };
+
+  $('export').onclick = () => {
+    let blob = new Blob([JSON.stringify({ format: 'um-espaco-seu', version: 2, data }, null, 2)], { type: 'application/json' });
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'meu-diario-copia.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('backupNotice').textContent = 'Cópia baixada; ela não é criptografada.';
+  };
+
+  $('deleteAll').onclick = async () => {
+    if (!confirm('Apagar todos os registros e o mapa da sua conta?')) return;
+    clearTimeout(timer);
+    if (writePromise) await writePromise;
+    try {
+      await api('/rest/v1/diarios?usuario_id=eq.' + encodeURIComponent(uid), { method: 'DELETE' });
+      data = { entries: {}, support: {}, prefs: {} };
+      dirty = false;
+      clearForm();
+      loadSupport();
+      applyPreferences();
+      $('deleteNotice').textContent = 'Registros apagados.';
+      status('Registros apagados');
+    } catch (e) {
+      $('deleteNotice').textContent = e.message;
+    }
+  };
+
+  $('loginForm').onsubmit = async ev => {
+    ev.preventDefault();
+    $('loginNotice').textContent = '';
+    $('loginBtn').disabled = true;
+    try {
+      let response = await fetch(BASE + '/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value }),
+        cache: 'no-store'
+      });
+      if (!response.ok) throw Error('Não foi possível entrar. Verifique seu e-mail e senha.');
+      let session = await response.json();
+      if (!session.access_token || !session.user?.id) throw Error('Resposta de login inválida.');
+      token = session.access_token;
+      uid = session.user.id;
+      expires = Date.now() + session.expires_in * 1000;
+
+      let r = await api('/rest/v1/diarios?select=conteudo&usuario_id=eq.' + encodeURIComponent(uid));
+      let rows = await r.json();
+      if (!Array.isArray(rows)) throw Error('Não foi possível abrir os registros.');
+      let existing = rows[0]?.conteudo;
+
+      data = existing && typeof existing.entries === 'object'
+        ? {
+            entries: existing.entries || {},
+            support: existing.support || {},
+            prefs: existing.prefs || {}
+          }
+        : { entries: {}, support: {}, prefs: {} };
+
+      dirty = false;
+      $('password').value = '';
+      $('loginScreen').hidden = true;
+      $('app').hidden = false;
+      loadEntry($('date').value);
+      applyPreferences();
+      status('Conectado à conta');
+      show('inicio');
+    } catch (e) {
+      token = null;
+      uid = null;
+      $('loginNotice').textContent = e.message || 'Não foi possível conectar. Confira sua internet.';
+    } finally {
+      $('loginBtn').disabled = false;
+    }
+  };
+
+  $('signOut').onclick = async () => {
+    clearTimeout(timer);
+    if ((dirty || writePromise) && !(await save())) {
+      if (!confirm('Existem alterações não salvas. Sair mesmo assim?')) return;
+    }
+    token = null;
+    uid = null;
+    data = { entries: {}, support: {}, prefs: {} };
+    dirty = false;
+    clearForm();
+    loadSupport();
+    applyPreferences();
+    $('app').hidden = true;
+    $('loginScreen').hidden = false;
+    $('loginNotice').textContent = 'Você saiu da conta.';
+    window.scrollTo(0, 0);
+  };
+
+  window.addEventListener('beforeunload', e => {
+    if (dirty || writePromise) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+})();
+</script>
+</body>
+</html>

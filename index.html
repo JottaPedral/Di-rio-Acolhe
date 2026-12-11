@@ -30,24 +30,24 @@
   --cover-muted: #5a4e60;
 }
 
-/* Tema Alegre & Solar */
+/* Tema Alegre & Solar (vida, calor e alegria) */
 [data-theme="alegre"] {
-  --bg: #fffdf5;
-  --bg-pattern: radial-gradient(circle at 12% 15%, rgba(255, 224, 130, 0.45) 0%, transparent 48%),
-                radial-gradient(circle at 88% 20%, rgba(255, 183, 178, 0.35) 0%, transparent 45%),
-                radial-gradient(circle at 50% 90%, rgba(168, 230, 207, 0.35) 0%, transparent 50%);
-  --paper: rgba(255, 255, 255, 0.92);
+  --bg: #fffdf4;
+  --bg-pattern: radial-gradient(circle at 12% 15%, rgba(255, 214, 102, 0.52) 0%, transparent 48%),
+                radial-gradient(circle at 88% 20%, rgba(255, 138, 128, 0.36) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(129, 236, 198, 0.38) 0%, transparent 50%);
+  --paper: rgba(255, 255, 255, 0.93);
   --paper-solid: #ffffff;
-  --ink: #2f2a38;
-  --muted: #665d75;
-  --line: rgba(235, 138, 92, 0.2);
-  --lilac: #fff3d6;
-  --accent: #e06d53;
-  --accent-soft: rgba(224, 109, 83, 0.12);
-  --field: rgba(255, 254, 250, 0.96);
-  --warning: #fff8e6;
-  --focus: #e06d53;
-  --cover-bg: linear-gradient(125deg, #ffe699 0%, #ffd1c1 52%, #c8f2e0 100%);
+  --ink: #2a2436;
+  --muted: #625873;
+  --line: rgba(235, 122, 82, 0.22);
+  --lilac: #fff0c2;
+  --accent: #e85d3f;
+  --accent-soft: rgba(232, 93, 63, 0.14);
+  --field: rgba(255, 254, 249, 0.97);
+  --warning: #fff6db;
+  --focus: #e85d3f;
+  --cover-bg: linear-gradient(125deg, #ffd166 0%, #ff9f7d 48%, #8ce9c8 100%);
 }
 
 /* Temas de Fundo */
@@ -251,7 +251,7 @@ main {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #779c75;
+  background: #47b881;
 }
 
 /* Capa do Diário & Hero */
@@ -289,7 +289,7 @@ main {
 .cover-badge {
   position: relative;
   z-index: 1;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   color: #332c38;
   backdrop-filter: blur(8px);
   padding: 6px 14px;
@@ -302,7 +302,7 @@ main {
 .cover-edit-btn {
   position: relative;
   z-index: 1;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   color: #332c38;
   border: 0;
   backdrop-filter: blur(8px);
@@ -351,7 +351,7 @@ main {
   font-style: italic;
   color: var(--ink);
   font-size: 16px;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .btn {
@@ -391,6 +391,16 @@ main {
 }
 [data-theme="noite"] .btn.active-tool {
   color: #1b181e;
+}
+.btn.recording {
+  background: #d64545;
+  border-color: #d64545;
+  color: #fff;
+  animation: pulseRec 1.4s infinite;
+}
+@keyframes pulseRec {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(214, 69, 69, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(214, 69, 69, 0); }
 }
 
 .btn.danger {
@@ -500,6 +510,23 @@ input:focus, textarea:focus {
 input[type=date] { max-width: 230px; }
 textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
 textarea.long { min-height: 190px; }
+
+.voice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.voice-status {
+  font-size: 13px;
+  color: var(--muted);
+}
+.audio-preview {
+  margin-top: 10px;
+  width: 100%;
+  max-width: 420px;
+}
 
 .energy { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .energy label { margin: 0; position: relative; cursor: pointer; }
@@ -626,8 +653,14 @@ details summary {
 }
 .file-btn input { display: none; }
 
-/* Espaço para Pintar Mandalas */
-.mandala-toolbar {
+/* Espaço para Pintar Desejos (Mandalas, Animais e Paisagens) */
+.style-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.art-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -657,7 +690,7 @@ details summary {
   box-shadow: 0 0 0 3px var(--paper-solid), 0 0 0 5px var(--accent);
 }
 
-.mandala-stage {
+.art-stage {
   display: flex;
   justify-content: center;
   background: #ffffff;
@@ -667,9 +700,9 @@ details summary {
   margin: 12px 0 18px;
 }
 
-#mandalaCanvas {
+#artCanvas {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   aspect-ratio: 1 / 1;
   height: auto;
   border-radius: 14px;
@@ -837,7 +870,7 @@ details summary {
     <nav class="nav" aria-label="Navegação principal">
       <button type="button" data-go="inicio" aria-current="page">✽ Início</button>
       <button type="button" data-go="diario">✎ Meu diário</button>
-      <button type="button" data-go="pintar">❀ Mandalas</button>
+      <button type="button" data-go="pintar">❀ Desejos & Pintura</button>
       <button type="button" data-go="figurinhas">✦ Figurinhas</button>
       <button type="button" data-go="historico">▤ Registros</button>
       <button type="button" data-go="apoio">♡ Apoio</button>
@@ -847,7 +880,7 @@ details summary {
 
     <div class="side-whisper">
       <strong>Lembrete gentil</strong>
-      Você não precisa dar conta de tudo hoje. Pintar uma mandala, colar uma figurinha ou escrever uma linha já basta.
+      Você não precisa dar conta de tudo hoje. Falar em voz alta, colorir um desenho ou colar uma figurinha já basta.
     </div>
 
     <button class="btn secondary signout" id="signOut">Sair da conta</button>
@@ -872,13 +905,13 @@ details summary {
         <div class="hero-body">
           <div class="eyebrow">Acolhimento sem pressa</div>
           <h1 id="coverTitleDisplay">Este espaço é seu.</h1>
-          <p>Um lugar silencioso e alegre para soltar o peso do dia, colorir, colar figurinhas e existir no seu tempo.</p>
+          <p>Um lugar cheio de vida, cores e respiro para soltar o peso do dia, colorir desejos, falar por voz e existir no seu tempo.</p>
           <blockquote class="sanctuary-quote" id="coverQuoteDisplay">
             “Você não precisa ter as palavras certas. Só precisa de um lugar onde possa ser quem é hoje.”
           </blockquote>
           <div class="actions">
             <button class="btn" data-go="diario">Começar meu check-in →</button>
-            <button class="btn secondary" data-go="pintar">❀ Pintar mandalas</button>
+            <button class="btn secondary" data-go="pintar">❀ Pintar desejos</button>
             <button class="btn secondary" data-go="figurinhas">✦ Colar figurinhas</button>
           </div>
         </div>
@@ -893,12 +926,12 @@ details summary {
         <button class="card" data-go="diario">
           <span class="card-icon" aria-hidden="true">✎</span>
           <strong>Fazer meu check-in</strong>
-          <p>Um pequeno encontro com o que você sente hoje.</p>
+          <p>Escreva ou fale por voz sobre o que você sente hoje.</p>
         </button>
         <button class="card" data-go="pintar">
           <span class="card-icon" aria-hidden="true">❀</span>
-          <strong>Pintar mandalas</strong>
-          <p>Solte as tensões colorindo mandalas com várias cores.</p>
+          <strong>Desejos & Pintura</strong>
+          <p>Mandalas, animais e paisagens com cores vibrantes de alegria.</p>
         </button>
         <button class="card" data-go="figurinhas">
           <span class="card-icon" aria-hidden="true">✦</span>
@@ -975,1176 +1008,10 @@ details summary {
 
       <div class="panel">
         <h2>Desabafo e respiro</h2>
-        <p class="desc">Escreva livremente. Não precisa fazer sentido para ninguém.</p>
+        <p class="desc">Escreva livremente ou fale por voz. Não precisa fazer sentido para ninguém.</p>
 
         <div class="field">
-          <label for="free">Espaço livre</label>
-          <textarea class="long" id="free" placeholder="Este espaço é todo seu..."></textarea>
-        </div>
-
-        <div class="field">
-          <label for="word">Se hoje fosse uma palavra, qual seria?</label>
-          <input type="text" id="word">
-        </div>
-
-        <div class="field">
-          <label for="advice">Um conselho gentil para mim amanhã</label>
-          <textarea id="advice"></textarea>
-        </div>
-
-        <details>
-          <summary>Preciso de uma pergunta gentil para começar</summary>
-          <div class="question"><strong>Alívio</strong><p>O que estou fingindo que está tudo bem, mas está me cansando por dentro?</p></div>
-          <div class="question"><strong>Pensamentos</strong><p>O pensamento mais alto sobre mim é um fato ou uma crítica dura demais?</p></div>
-          <div class="question"><strong>Companhia</strong><p>Quando me senti só e do que precisava naquele instante?</p></div>
-          <div class="question"><strong>Pequeno passo</strong><p>Há algo que eu possa dividir em um passo de apenas dois minutos?</p></div>
-          <div class="question"><strong>Limites</strong><p>A que ou a quem gostaria de dizer “hoje não consigo” sem culpa?</p></div>
-          <div class="question"><strong>Segurança</strong><p>Que lugar, objeto, música ou lembrança me traz um pouco de paz?</p></div>
-          <div class="question"><strong>Amanhã</strong><p>Qual é a menor coisa possível que posso esperar para amanhã?</p></div>
-        </details>
-      </div>
-
-      <div class="actions">
-        <button type="button" class="btn" id="saveEntry">Salvar registro</button>
-        <button type="button" class="btn secondary" data-go="historico">Ver meus registros</button>
-      </div>
-      <p class="notice" id="entryNotice" role="status"></p>
-    </section>
-
-    <!-- ESPAÇO PARA PINTAR MANDALAS -->
-    <section id="pintar" class="screen" hidden>
-      <div class="page-head">
-        <div class="eyebrow">Pausa criativa</div>
-        <h1>Pintar mandalas</h1>
-        <p>Escolha um desenho, solte as cores com o pincel ou preencha os espaços no seu ritmo.</p>
-      </div>
-
-      <div class="panel">
-        <h2>Escolha a mandala</h2>
-        <p class="desc">Troque de desenho sempre que quiser relaxar de um jeito novo.</p>
-        <div class="mandala-toolbar" id="mandalaSelector">
-          <button type="button" class="btn secondary active-tool" data-mandala="0">Mandala Flor</button>
-          <button type="button" class="btn secondary" data-mandala="1">Mandala Sol</button>
-          <button type="button" class="btn secondary" data-mandala="2">Mandala Estrela</button>
-          <button type="button" class="btn secondary" data-mandala="3">Mandala Lótus</button>
-        </div>
-
-        <h2 style="margin-top:20px">Ferramentas e cores</h2>
-        <div class="mandala-toolbar">
-          <button type="button" class="btn secondary active-tool" id="toolBrush">✎ Pincel</button>
-          <button type="button" class="btn secondary" id="toolFill">◈ Preencher</button>
-          <button type="button" class="btn secondary" id="toolEraser">◻ Borracha</button>
-          <button type="button" class="btn secondary" id="toolUndo">↶ Desfazer</button>
-          <button type="button" class="btn secondary" id="toolReset">↺ Novo desenho</button>
-        </div>
-
-        <div class="color-palette" id="mandalaPalette" aria-label="Paleta de cores para pintar"></div>
-
-        <div class="mandala-stage">
-          <canvas id="mandalaCanvas" width="520" height="520"></canvas>
-        </div>
-
-        <div class="actions">
-          <button type="button" class="btn" id="saveMandala">Salvar pintura no diário</button>
-        </div>
-        <p class="notice" id="mandalaNotice" role="status"></p>
-      </div>
-    </section>
-
-    <!-- FIGURINHAS E DECALQUES -->
-    <section id="figurinhas" class="screen" hidden>
-      <div class="page-head">
-        <div class="eyebrow">Decore do seu jeito</div>
-        <h1>Figurinhas e decalques</h1>
-        <p>Toque em uma figurinha para colar na página e arraste para o lugar que você quiser.</p>
-      </div>
-
-      <div class="panel">
-        <h2>Escolha figurinhas e mensagens</h2>
-        <p class="desc">Cada toque adiciona um decalque na página. Arraste para mover ou toque no ✕ para tirar.</p>
-
-        <div class="sticker-picker" id="stickerPicker"></div>
-
-        <div class="sticker-board" id="stickerBoard" aria-label="Página de figurinhas"></div>
-
-        <div class="actions" style="margin-top:16px">
-          <button type="button" class="btn" id="saveStickers">Salvar figurinhas</button>
-          <button type="button" class="btn secondary" id="clearStickers">Limpar figurinhas</button>
-        </div>
-        <p class="notice" id="stickerNotice" role="status"></p>
-      </div>
-    </section>
-
-    <!-- MEUS REGISTROS -->
-    <section id="historico" class="screen" hidden>
-      <div class="page-head">
-        <div class="eyebrow">Suas páginas</div>
-        <h1>Meus registros</h1>
-        <p>Um espaço para revisitar seus dias com gentileza.</p>
-      </div>
-      <div class="panel" id="historyList"></div>
-      <div class="actions">
-        <button type="button" class="btn" id="newToday">Escrever hoje</button>
-      </div>
-    </section>
-
-    <!-- MAPA DE APOIO -->
-    <section id="apoio" class="screen" hidden>
-      <div class="page-head">
-        <div class="eyebrow">Para os dias difíceis</div>
-        <h1>Meu mapa de apoio</h1>
-        <p>Deixe por perto o que costuma aliviar um pouco o peso e quem pode estar com você.</p>
-      </div>
-
-      <div class="panel">
-        <h2>Pequenas pausas que ajudam</h2>
-        <p class="desc">Marque o que funciona para você. Pode mudar sempre que quiser.</p>
-        <div class="checks" id="checks">
-          <label><input type="checkbox" value="musica"> Ouvir uma música ou som ambiente</label>
-          <label><input type="checkbox" value="banho"> Tomar um banho morno ou lavar o rosto</label>
-          <label><input type="checkbox" value="descanso"> Deitar ou descansar por alguns minutos</label>
-          <label><input type="checkbox" value="ar"> Ir até a janela ou respirar ar fresco</label>
-          <label><input type="checkbox" value="video"> Assistir a algo leve que eu já conheço</label>
-          <label><input type="checkbox" value="rabisco"> Rabiscar, apertar um travesseiro ou abraçar um animal</label>
-        </div>
-        <div class="field">
-          <label for="other">Outra coisa que me traz conforto</label>
-          <textarea id="other"></textarea>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Pessoas e canais seguros</h2>
-        <p class="desc">Durante o teste, use apenas nomes e contatos fictícios.</p>
-        <div class="field">
-          <label for="person1">Pessoa de confiança e contato</label>
-          <input type="text" id="person1">
-        </div>
-        <div class="field">
-          <label for="person2">Outra pessoa ou profissional e contato</label>
-          <input type="text" id="person2">
-        </div>
-        <div class="field">
-          <label for="helpPhrase">Como posso pedir ajuda sem precisar explicar tudo agora?</label>
-          <textarea id="helpPhrase" placeholder="Ex.: Hoje não estou bem, só preciso de companhia silenciosa."></textarea>
-        </div>
-        <button type="button" class="btn" id="saveSupport">Salvar meu mapa</button>
-        <p class="notice" id="supportNotice" role="status"></p>
-      </div>
-
-      <div class="note">
-        <strong>Você não precisa enfrentar tudo sozinho(a).</strong>
-        Este diário não substitui ajuda profissional. No Brasil, o CVV oferece apoio emocional gratuito pelo <a href="tel:188">188</a> e em <a href="https://cvv.org.br/" target="_blank" rel="noopener noreferrer">cvv.org.br</a>. Em emergência médica, ligue para o <a href="tel:192">SAMU 192</a>.
-      </div>
-    </section>
-
-    <!-- PERSONALIZAR CAPA E FUNDO -->
-    <section id="aparencia" class="screen" hidden>
-      <div class="page-head">
-        <div class="eyebrow">Deixe o espaço com a sua cara</div>
-        <h1>Capa e plano de fundo</h1>
-        <p>Escolha cores alegres ou serenas, texturas ou imagens que tragam paz e abrigo para você.</p>
-      </div>
-
-      <div class="panel">
-        <h2>1. Plano de fundo da página</h2>
-        <p class="desc">Escolha uma atmosfera de cor ou envie uma imagem sua para o fundo.</p>
-
-        <div class="swatch-grid" id="bgSwatches">
-          <button type="button" class="swatch" data-bg-theme="alegre">
-            <div class="swatch-preview" style="background:linear-gradient(135deg,#fff3b0,#ffcab8,#c8f2e0)"></div>
-            <span>Solar & Alegre</span>
-          </button>
-          <button type="button" class="swatch active" data-bg-theme="padrao">
-            <div class="swatch-preview" style="background:linear-gradient(135deg,#f8f5f3,#eadcf0)"></div>
-            <span>Lavanda Sereno</span>
-          </button>
-          <button type="button" class="swatch" data-bg-theme="pessego">
-            <div class="swatch-preview" style="background:linear-gradient(135deg,#fbf6f2,#f7d9c9)"></div>
-            <span>Pêssego Quente</span>
-          </button>
-          <button type="button" class="swatch" data-bg-theme="salvia">
-            <div class="swatch-preview" style="background:linear-gradient(135deg,#f3f7f4,#cde0d3)"></div>
-            <span>Verde Sálvia</span>
-          </button>
-          <button type="button" class="swatch" data-bg-theme="areia">
-            <div class="swatch-preview" style="background:linear-gradient(135deg,#f7f4ee,#e6dccb)"></div>
-            <span>Areia Aconchego</span>
-          </button>
-          <button type="button" class="swatch" data-bg-theme="noite">
-            <div class="swatch-preview" style="background:linear-gradient(135deg,#1b181e,#3b2b42)"></div>
-            <span>Noite Estrelada</span>
-          </button>
-        </div>
-
-        <div class="field" style="margin-top:20px">
-          <div class="actions">
-            <label class="file-btn">
-              <span>+ Enviar imagem de fundo</span>
-              <input type="file" id="bgUpload" accept="image/*">
-            </label>
-            <button type="button" class="btn secondary" id="clearBgImg">Remover imagem de fundo</button>
-          </div>
-          <span class="sub">Dica: imagens suaves ou paisagens calmas deixam a leitura ainda mais confortável.</span>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>2. Capa do seu diário</h2>
-        <p class="desc">Personalize a capa que aparece no topo da tela inicial.</p>
-
-        <div class="swatch-grid" id="coverSwatches">
-          <button type="button" class="swatch active" data-cover-preset="amanhecer">
-            <div class="swatch-preview" style="background:linear-gradient(125deg,#efe1f3,#f6e7ec,#fbeee6)"></div>
-            <span>Amanhecer Gentil</span>
-          </button>
-          <button type="button" class="swatch" data-cover-preset="brisa">
-            <div class="swatch-preview" style="background:linear-gradient(125deg,#dcebe3,#e9f2ec,#f6f4ea)"></div>
-            <span>Brisa no Jardim</span>
-          </button>
-          <button type="button" class="swatch" data-cover-preset="entardecer">
-            <div class="swatch-preview" style="background:linear-gradient(125deg,#f7dfd4,#f4d6df,#e7d8ee)"></div>
-            <span>Abraço de Fim de Tarde</span>
-          </button>
-          <button type="button" class="swatch" data-cover-preset="ceu">
-            <div class="swatch-preview" style="background:linear-gradient(125deg,#dce6f2,#e8e3f5,#f5eaf0)"></div>
-            <span>Céu Silencioso</span>
-          </button>
-        </div>
-
-        <div class="field" style="margin-top:20px">
-          <div class="actions">
-            <label class="file-btn">
-              <span>+ Enviar foto para a capa</span>
-              <input type="file" id="coverUpload" accept="image/*">
-            </label>
-            <button type="button" class="btn secondary" id="clearCoverImg">Usar capa ilustrada</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="customCoverTitle">Título da capa</label>
-          <input type="text" id="customCoverTitle" placeholder="Ex.: Este espaço é seu.">
-        </div>
-
-        <div class="field">
-          <label for="customCoverQuote">Frase de acolhimento na capa</label>
-          <textarea id="customCoverQuote" placeholder="Ex.: Você não precisa ter as palavras certas..."></textarea>
-        </div>
-
-        <div class="actions">
-          <button type="button" class="btn" id="saveAppearance">Salvar personalização</button>
-          <button type="button" class="btn secondary" data-go="inicio">Ver no início</button>
-        </div>
-        <p class="notice" id="appearanceNotice" role="status"></p>
-      </div>
-    </section>
-
-    <!-- PRIVACIDADE -->
-    <section id="privacidade" class="screen" hidden>
-      <div class="page-head">
-        <div class="eyebrow">Ambiente de teste</div>
-        <h1>Sobre seus dados</h1>
-        <p>Este diário está em desenvolvimento e ainda precisa de revisão de segurança.</p>
-      </div>
-      <div class="panel">
-        <h2>Como funciona</h2>
-        <p>Os registros, mandalas, figurinhas e preferências visuais são enviados ao Supabase e vinculados à sua conta. As regras do banco procuram impedir que uma conta comum acesse os registros de outra.</p>
-        <p>Este é um protótipo para teste técnico: use somente dados fictícios.</p>
-        <div class="actions">
-          <button type="button" class="btn secondary" id="export">Baixar cópia dos meus dados</button>
-        </div>
-        <p class="small">A cópia é um arquivo sem criptografia. Guarde-a em local seguro.</p>
-        <p class="notice" id="backupNotice" role="status"></p>
-      </div>
-      <div class="panel">
-        <h2>Apagar registros</h2>
-        <p>Isso apaga o conteúdo do diário associado à conta, mas não exclui a conta.</p>
-        <button type="button" class="btn danger" id="deleteAll">Apagar meus registros</button>
-        <p class="notice" id="deleteNotice" role="status"></p>
-      </div>
-    </section>
-
-    <div class="footer">Feito para acolher, não para avaliar. · Um espaço seu</div>
-  </main>
-</div>
-
-<script>
-(() => {
-  'use strict';
-  const BASE = 'https://pjusbagyxvtstrxcpvmb.supabase.co';
-  const KEY = 'sb_publishable_JtZzZ6KFVUFLM_8vPZvP7A_BKBzLuoK';
-  const $ = id => document.getElementById(id);
-  const fields = ['weight', 'body', 'pressure', 'smallThing', 'free', 'word', 'advice'];
-  const sf = ['other', 'person1', 'person2', 'helpPhrase'];
-
-  const COVER_PRESETS = {
-    amanhecer: 'linear-gradient(125deg, #efe1f3 0%, #f6e7ec 52%, #fbeee6 100%)',
-    brisa: 'linear-gradient(125deg, #dcebe3 0%, #e9f2ec 52%, #f6f4ea 100%)',
-    entardecer: 'linear-gradient(125deg, #f7dfd4 0%, #f4d6df 52%, #e7d8ee 100%)',
-    ceu: 'linear-gradient(125deg, #dce6f2 0%, #e8e3f5 52%, #f5eaf0 100%)'
-  };
-
-  const PALETTE = [
-    '#ff6b6b', '#ff9f43', '#ffd166', '#a8e063',
-    '#2ec4b6', '#4ea8de', '#7b61ff', '#f78fb3',
-    '#c084fc', '#fb7185', '#34d399', '#38bdf8',
-    '#f59e0b', '#a3e635', '#f472b6', '#64748b'
-  ];
-
-  const STICKERS_CATALOG = [
-    { id: 'sol', icon: '☀️', label: 'Dia solar' },
-    { id: 'flor', icon: '🌸', label: 'Florescer' },
-    { id: 'cafe', icon: '☕', label: 'Pausa quente' },
-    { id: 'passaro', icon: '🐦', label: 'Leveza' },
-    { id: 'arco', icon: '🌈', label: 'Calma' },
-    { id: 'coracao', icon: '💛', label: 'Carinho' },
-    { id: 'respiro', icon: '🌬️', label: 'Respiro' },
-    { id: 'umdia', icon: '🌿', label: 'Um dia de cada vez' },
-    { id: 'paz', icon: '🕊️', label: 'Paz' },
-    { id: 'gentileza', icon: '✨', label: 'Gentileza' },
-    { id: 'tudobem', icon: '🌻', label: 'Tudo bem' },
-    { id: 'estrela', icon: '⭐', label: 'Brilho seu' }
-  ];
-
-  let data = { entries: {}, support: {}, prefs: {}, mandalaImage: '', stickers: [] };
-  let token = null, uid = null, expires = 0, timer = null, dirty = false, writePromise = null;
-
-  const today = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
-
-  function status(msg) { $('saveStatus').textContent = msg; }
-
-  async function api(path, opts = {}) {
-    if (!token || Date.now() > expires - 10000) {
-      throw Error('Sessão expirada. Copie qualquer texto não salvo e entre novamente.');
-    }
-    let h = {
-      'apikey': KEY,
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-      ...(opts.headers || {})
-    };
-    let r = await fetch(BASE + path, { ...opts, headers: h, cache: 'no-store' });
-    if (!r.ok) throw Error('Não foi possível acessar o servidor. Confira a conexão e tente novamente.');
-    return r;
-  }
-
-  function compressImage(file, maxW = 1400, quality = 0.78) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          let w = img.width, h = img.height;
-          if (w > maxW) {
-            h = Math.round((h * maxW) / w);
-            w = maxW;
-          }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.onerror = reject;
-        img.src = e.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  function applyPreferences() {
-    const p = data.prefs || {};
-    const theme = p.bgTheme || 'padrao';
-    if (theme === 'padrao') {
-      document.documentElement.removeAttribute('data-theme');
-    } else {
-      document.documentElement.setAttribute('data-theme', theme);
-    }
-
-    document.documentElement.style.setProperty('--bg-image', p.bgImage ? `url("${p.bgImage}")` : 'none');
-
-    const coverPreset = COVER_PRESETS[p.coverPreset] || COVER_PRESETS.amanhecer;
-    document.documentElement.style.setProperty('--cover-bg', coverPreset);
-    document.documentElement.style.setProperty('--cover-image', p.coverImage ? `url("${p.coverImage}")` : 'none');
-
-    const title = (p.coverTitle && p.coverTitle.trim()) ? p.coverTitle.trim() : 'Este espaço é seu.';
-    const quote = (p.coverQuote && p.coverQuote.trim())
-      ? `“${p.coverQuote.trim().replace(/^["“]|["”]$/g, '')}”`
-      : '“Você não precisa ter as palavras certas. Só precisa de um lugar onde possa ser quem é hoje.”';
-
-    $('coverTitleDisplay').textContent = title;
-    $('coverQuoteDisplay').textContent = quote;
-
-    if ($('customCoverTitle')) $('customCoverTitle').value = p.coverTitle || '';
-    if ($('customCoverQuote')) $('customCoverQuote').value = p.coverQuote || '';
-
-    document.querySelectorAll('#bgSwatches .swatch').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.bgTheme === theme && !p.bgImage);
-    });
-    document.querySelectorAll('#coverSwatches .swatch').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.coverPreset === (p.coverPreset || 'amanhecer') && !p.coverImage);
-    });
-  }
-
-  /* ================== MANDALAS ================== */
-  const canvas = $('mandalaCanvas');
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  let activeMandala = 0;
-  let activeColor = PALETTE[0];
-  let activeTool = 'brush';
-  let undoStack = [];
-  let drawing = false;
-
-  function buildPalette() {
-    const box = $('mandalaPalette');
-    box.textContent = '';
-    PALETTE.forEach((hex, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'color-dot' + (idx === 0 ? ' active' : '');
-      btn.style.backgroundColor = hex;
-      btn.setAttribute('aria-label', `Cor ${hex}`);
-      btn.onclick = () => {
-        activeColor = hex;
-        if (activeTool === 'eraser') setTool('brush');
-        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
-        btn.classList.add('active');
-      };
-      box.append(btn);
-    });
-  }
-
-  function setTool(tool) {
-    activeTool = tool;
-    $('toolBrush').classList.toggle('active-tool', tool === 'brush');
-    $('toolFill').classList.toggle('active-tool', tool === 'fill');
-    $('toolEraser').classList.toggle('active-tool', tool === 'eraser');
-  }
-
-  function drawMandalaTemplate(variant) {
-    const w = canvas.width, h = canvas.height;
-    const cx = w / 2, cy = h / 2;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.strokeStyle = '#2d2633';
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    const petals = variant === 0 ? 12 : variant === 1 ? 16 : variant === 2 ? 8 : 10;
-
-    // Círculos concêntricos base
-    [42, 95, 152, 212, 242].forEach(r => {
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-    });
-
-    // Raios e pétalas simétricas
-    for (let i = 0; i < petals; i++) {
-      const ang = (i * Math.PI * 2) / petals;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(ang);
-
-      // Linha radial
-      ctx.beginPath();
-      ctx.moveTo(42, 0);
-      ctx.lineTo(242, 0);
-      ctx.stroke();
-
-      // Pétala interna
-      ctx.beginPath();
-      ctx.moveTo(42, 0);
-      ctx.quadraticCurveTo(78, -28, 95, 0);
-      ctx.quadraticCurveTo(78, 28, 42, 0);
-      ctx.stroke();
-
-      // Pétala média
-      ctx.beginPath();
-      ctx.moveTo(95, 0);
-      ctx.quadraticCurveTo(126, -38, 152, 0);
-      ctx.quadraticCurveTo(126, 38, 95, 0);
-      ctx.stroke();
-
-      // Pétala externa
-      ctx.beginPath();
-      ctx.moveTo(152, 0);
-      ctx.quadraticCurveTo(186, -44, 212, 0);
-      ctx.quadraticCurveTo(186, 44, 152, 0);
-      ctx.stroke();
-
-      if (variant === 1 || variant === 2) {
-        // Detalhe geométrico em losango/estrela
-        ctx.beginPath();
-        ctx.moveTo(120, 0);
-        ctx.lineTo(152, -24);
-        ctx.lineTo(184, 0);
-        ctx.lineTo(152, 24);
-        ctx.closePath();
-        ctx.stroke();
-      }
-
-      if (variant === 3) {
-        // Pontos e arcos extras de lótus
-        ctx.beginPath();
-        ctx.arc(182, 0, 11, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-
-    // Centro floral
-    ctx.beginPath();
-    ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  function pushUndo() {
-    undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
-    if (undoStack.length > 18) undoStack.shift();
-  }
-
-  function hexToRgba(hex) {
-    const clean = hex.replace('#', '');
-    return [
-      parseInt(clean.slice(0, 2), 16),
-      parseInt(clean.slice(2, 4), 16),
-      parseInt(clean.slice(4, 6), 16),
-      255
-    ];
-  }
-
-  function floodFill(startX, startY, fillHex) {
-    const w = canvas.width, h = canvas.height;
-    const img = ctx.getImageData(0, 0, w, h);
-    const d = img.data;
-    const sx = Math.floor(startX), sy = Math.floor(startY);
-    if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
-
-    const idx0 = (sy * w + sx) * 4;
-    const tr = d[idx0], tg = d[idx0 + 1], tb = d[idx0 + 2], ta = d[idx0 + 3];
-    const [fr, fg, fb, fa] = hexToRgba(fillHex);
-
-    if (tr === fr && tg === fg && tb === fb && ta === fa) return;
-    // Evita pintar em cima de traço escuro principal
-    if (tr < 75 && tg < 75 && tb < 85) return;
-
-    const tol = 36;
-    const match = idx =>
-      Math.abs(d[idx] - tr) <= tol &&
-      Math.abs(d[idx + 1] - tg) <= tol &&
-      Math.abs(d[idx + 2] - tb) <= tol &&
-      Math.abs(d[idx + 3] - ta) <= tol;
-
-    const seen = new Uint8Array(w * h);
-    const stack = [sx, sy];
-    seen[sy * w + sx] = 1;
-
-    while (stack.length) {
-      const y = stack.pop();
-      const x = stack.pop();
-      const p = (y * w + x) * 4;
-      d[p] = fr; d[p + 1] = fg; d[p + 2] = fb; d[p + 3] = fa;
-
-      const neighbors = [
-        [x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]
-      ];
-      for (const [nx, ny] of neighbors) {
-        if (nx >= 0 && ny >= 0 && nx < w && ny < h) {
-          const nKey = ny * w + nx;
-          if (!seen[nKey] && match(nKey * 4)) {
-            seen[nKey] = 1;
-            stack.push(nx, ny);
-          }
-        }
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-  }
-
-  function getCanvasPos(ev) {
-    const rect = canvas.getBoundingClientRect();
-    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-    return {
-      x: ((clientX - rect.left) / rect.width) * canvas.width,
-      y: ((clientY - rect.top) / rect.height) * canvas.height
-    };
-  }
-
-  function initMandala() {
-    buildPalette();
-    if (data.mandalaImage) {
-      const img = new Image();
-      img.onload = () => {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        undoStack = [];
-      };
-      img.src = data.mandalaImage;
-    } else {
-      drawMandalaTemplate(activeMandala);
-      undoStack = [];
-    }
-  }
-
-  canvas.addEventListener('pointerdown', ev => {
-    const pos = getCanvasPos(ev);
-    pushUndo();
-    if (activeTool === 'fill') {
-      floodFill(pos.x, pos.y, activeColor);
-      data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
-      changed();
-      return;
-    }
-    drawing = true;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = activeTool === 'eraser' ? 22 : 10;
-    ctx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : activeColor;
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-    ctx.restore();
-  });
-
-  canvas.addEventListener('pointermove', ev => {
-    if (!drawing || activeTool === 'fill') return;
-    const pos = getCanvasPos(ev);
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = activeTool === 'eraser' ? 22 : 10;
-    ctx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : activeColor;
-    ctx.lineTo(pos.x, pos.y);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-    ctx.restore();
-  });
-
-  window.addEventListener('pointerup', () => {
-    if (!drawing) return;
-    drawing = false;
-    data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
-    changed();
-  });
-
-  $('toolBrush').onclick = () => setTool('brush');
-  $('toolFill').onclick = () => setTool('fill');
-  $('toolEraser').onclick = () => setTool('eraser');
-  $('toolUndo').onclick = () => {
-    if (!undoStack.length) return;
-    const prev = undoStack.pop();
-    ctx.putImageData(prev, 0, 0);
-    data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
-    changed();
-  };
-  $('toolReset').onclick = () => {
-    pushUndo();
-    drawMandalaTemplate(activeMandala);
-    data.mandalaImage = '';
-    changed();
-  };
-
-  document.querySelectorAll('#mandalaSelector button').forEach(btn => {
-    btn.onclick = () => {
-      activeMandala = Number(btn.dataset.mandala) || 0;
-      document.querySelectorAll('#mandalaSelector button').forEach(b => b.classList.remove('active-tool'));
-      btn.classList.add('active-tool');
-      pushUndo();
-      drawMandalaTemplate(activeMandala);
-      data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
-      changed();
-    };
-  });
-
-  $('saveMandala').onclick = async () => {
-    data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
-    dirty = true;
-    if (await save()) $('mandalaNotice').textContent = 'Pintura da mandala salva na sua conta.';
-  };
-
-  /* ================== FIGURINHAS & DECALQUES ================== */
-  function buildStickerPicker() {
-    const picker = $('stickerPicker');
-    picker.textContent = '';
-    STICKERS_CATALOG.forEach(item => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'sticker-choice';
-      btn.innerHTML = `<span class="st-emoji">${item.icon}</span><span>${item.label}</span>`;
-      btn.onclick = () => {
-        if (!Array.isArray(data.stickers)) data.stickers = [];
-        const board = $('stickerBoard');
-        const maxX = Math.max(20, board.clientWidth - 150);
-        const maxY = Math.max(20, board.clientHeight - 70);
-        data.stickers.push({
-          uid: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          icon: item.icon,
-          label: item.label,
-          x: Math.round(18 + Math.random() * maxX),
-          y: Math.round(18 + Math.random() * maxY)
-        });
-        renderStickers();
-        changed();
-      };
-      picker.append(btn);
-    });
-  }
-
-  function renderStickers() {
-    const board = $('stickerBoard');
-    board.textContent = '';
-    if (!Array.isArray(data.stickers) || !data.stickers.length) {
-      const hint = document.createElement('p');
-      hint.className = 'empty';
-      hint.textContent = 'Toque em qualquer figurinha acima para colar aqui na página.';
-      board.append(hint);
-      return;
-    }
-
-    data.stickers.forEach((st, idx) => {
-      const el = document.createElement('div');
-      el.className = 'placed-sticker';
-      el.style.left = `${st.x}px`;
-      el.style.top = `${st.y}px`;
-
-      const iconSpan = document.createElement('span');
-      iconSpan.className = 'st-icon';
-      iconSpan.textContent = st.icon;
-
-      const textSpan = document.createElement('span');
-      textSpan.textContent = st.label;
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'st-remove';
-      delBtn.setAttribute('aria-label', 'Remover figurinha');
-      delBtn.textContent = '✕';
-      delBtn.onclick = ev => {
-        ev.stopPropagation();
-        data.stickers.splice(idx, 1);
-        renderStickers();
-        changed();
-      };
-
-      el.append(iconSpan, textSpan, delBtn);
-
-      let dragging = false, offsetX = 0, offsetY = 0;
-      el.addEventListener('pointerdown', ev => {
-        if (ev.target === delBtn) return;
-        dragging = true;
-        const rect = el.getBoundingClientRect();
-        offsetX = ev.clientX - rect.left;
-        offsetY = ev.clientY - rect.top;
-        el.setPointerCapture(ev.pointerId);
-      });
-
-      el.addEventListener('pointermove', ev => {
-        if (!dragging) return;
-        const bRect = board.getBoundingClientRect();
-        const nx = Math.max(4, Math.min(ev.clientX - bRect.left - offsetX, board.clientWidth - el.offsetWidth - 4));
-        const ny = Math.max(4, Math.min(ev.clientY - bRect.top - offsetY, board.clientHeight - el.offsetHeight - 4));
-        st.x = Math.round(nx);
-        st.y = Math.round(ny);
-        el.style.left = `${st.x}px`;
-        el.style.top = `${st.y}px`;
-      });
-
-      el.addEventListener('pointerup', () => {
-        if (!dragging) return;
-        dragging = false;
-        changed();
-      });
-
-      board.append(el);
-    });
-  }
-
-  $('saveStickers').onclick = async () => {
-    dirty = true;
-    if (await save()) $('stickerNotice').textContent = 'Figurinhas salvas na sua conta.';
-  };
-
-  $('clearStickers').onclick = () => {
-    data.stickers = [];
-    renderStickers();
-    changed();
-  };
-
-  /* ================== DIÁRIO, APOIO E CONTA ================== */
-  function copyForm() {
-    let day = $('date').value;
-    if (!day) return;
-    let e = {};
-    for (const k of fields) e[k] = $(k).value;
-    e.energy = document.querySelector('input[name=energy]:checked')?.value ?? null;
-    if (fields.some(k => e[k].trim()) || e.energy !== null) data.entries[day] = e;
-    else delete data.entries[day];
-  }
-
-  function copySupport() {
-    sf.forEach(k => data.support[k] = $(k).value);
-    data.support.checks = [...document.querySelectorAll('#checks input:checked')].map(x => x.value);
-  }
-
-  function changed() {
-    dirty = true;
-    status('Alterações não salvas');
-    clearTimeout(timer);
-    timer = setTimeout(save, 600);
-  }
-
-  async function save() {
-    clearTimeout(timer);
-    if (!token) return false;
-    if (writePromise) {
-      await writePromise;
-      if (!dirty) return true;
-    }
-    if (!dirty) return true;
-
-    let snapshot = JSON.stringify({ usuario_id: uid, conteudo: data });
-    dirty = false;
-    status('Salvando...');
-
-    writePromise = (async () => {
-      try {
-        await api('/rest/v1/diarios?on_conflict=usuario_id', {
-          method: 'POST',
-          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: snapshot
-        });
-        if (!dirty) status('Salvo na conta');
-        return true;
-      } catch (e) {
-        dirty = true;
-        status('Não salvo — tente novamente');
-        $('entryNotice').textContent = e.message;
-        $('supportNotice').textContent = e.message;
-        $('appearanceNotice').textContent = e.message;
-        $('mandalaNotice').textContent = e.message;
-        $('stickerNotice').textContent = e.message;
-        return false;
-      }
-    })();
-
-    let ok = await writePromise;
-    writePromise = null;
-    if (ok && dirty) return save();
-    return ok;
-  }
-
-  function clearForm() {
-    fields.forEach(k => $(k).value = '');
-    document.querySelectorAll('input[name=energy]').forEach(x => x.checked = false);
-  }
-
-  function loadEntry(day) {
-    clearForm();
-    let e = data.entries[day];
-    if (!e) return;
-    for (const k of fields) $(k).value = typeof e[k] === 'string' ? e[k] : '';
-    let r = document.querySelector(`input[name=energy][value="${String(e.energy)}"]`);
-    if (r) r.checked = true;
-  }
-
-  function loadSupport() {
-    for (const k of sf) $(k).value = typeof data.support[k] === 'string' ? data.support[k] : '';
-    document.querySelectorAll('#checks input').forEach(x => {
-      x.checked = Array.isArray(data.support.checks) && data.support.checks.includes(x.value);
-    });
-  }
-
-  function fmt(s) {
-    let [y, m, d] = s.split('-');
-    return `${d}/${m}/${y}`;
-  }
-
-  function history() {
-    let box = $('historyList');
-    box.textContent = '';
-    let dates = Object.keys(data.entries).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().reverse();
-    if (!dates.length) {
-      let p = document.createElement('p');
-      p.className = 'empty';
-      p.textContent = 'Você ainda não tem registros. Escreva quando sentir vontade.';
-      box.append(p);
-      return;
-    }
-    for (const date of dates) {
-      let e = data.entries[date],
-        row = document.createElement('div'),
-        info = document.createElement('div'),
-        title = document.createElement('strong'),
-        small = document.createElement('span'),
-        btn = document.createElement('button');
-      row.className = 'history-item';
-      small.className = 'small';
-      title.textContent = fmt(date);
-      small.textContent = e.word?.trim()
-        ? `Palavra do dia: “${e.word.trim()}”`
-        : (e.energy != null ? `Energia: ${e.energy}/5` : 'Registro livre');
-      btn.textContent = 'Abrir página';
-      btn.className = 'btn secondary';
-      btn.onclick = () => {
-        $('date').value = date;
-        loadEntry(date);
-        show('diario');
-      };
-      info.append(title, small);
-      row.append(info, btn);
-      box.append(row);
-    }
-  }
-
-  function show(id) {
-    document.querySelectorAll('.screen').forEach(x => x.hidden = x.id !== id);
-    document.querySelectorAll('.nav button').forEach(x => {
-      x.toggleAttribute('aria-current', x.dataset.go === id);
-      if (x.dataset.go === id) x.setAttribute('aria-current', 'page');
-    });
-    if (id === 'historico') history();
-    if (id === 'apoio') loadSupport();
-    if (id === 'aparencia') applyPreferences();
-    if (id === 'pintar') initMandala();
-    if (id === 'figurinhas') renderStickers();
-    window.scrollTo(0, 0);
-  }
-
-  document.querySelectorAll('[data-go]').forEach(el => {
-    el.addEventListener('click', e => {
-      e.preventDefault();
-      show(el.dataset.go);
-    });
-  });
-
-  $('date').value = today();
-  $('date').addEventListener('change', () => {
-    loadEntry($('date').value);
-    $('entryNotice').textContent = '';
-  });
-
-  fields.forEach(k => $(k).addEventListener('input', () => { copyForm(); changed(); }));
-  document.querySelectorAll('input[name=energy]').forEach(x => x.addEventListener('change', () => { copyForm(); changed(); }));
-  $('clearEnergy').onclick = () => {
-    document.querySelectorAll('input[name=energy]').forEach(x => x.checked = false);
-    copyForm();
-    changed();
-  };
-
-  $('saveEntry').onclick = async () => {
-    copyForm();
-    dirty = true;
-    if (await save()) $('entryNotice').textContent = 'Registro guardado com carinho na sua conta.';
-  };
-
-  sf.forEach(k => $(k).addEventListener('input', () => { copySupport(); changed(); }));
-  document.querySelectorAll('#checks input').forEach(x => x.addEventListener('change', () => { copySupport(); changed(); }));
-  $('saveSupport').onclick = async () => {
-    copySupport();
-    dirty = true;
-    if (await save()) $('supportNotice').textContent = 'Mapa de apoio salvo na sua conta.';
-  };
-
-  document.querySelectorAll('#bgSwatches .swatch').forEach(btn => {
-    btn.onclick = () => {
-      data.prefs.bgTheme = btn.dataset.bgTheme;
-      data.prefs.bgImage = '';
-      applyPreferences();
-      changed();
-    };
-  });
-
-  $('bgUpload').onchange = async ev => {
-    const file = ev.target.files?.[0];
-    if (!file) return;
-    try {
-      data.prefs.bgImage = await compressImage(file, 1440, 0.75);
-      applyPreferences();
-      changed();
-      $('appearanceNotice').textContent = 'Imagem de fundo aplicada.';
-    } catch {
-      $('appearanceNotice').textContent = 'Não foi possível carregar essa imagem.';
-    }
-  };
-
-  $('clearBgImg').onclick = () => {
-    data.prefs.bgImage = '';
-    applyPreferences();
-    changed();
-  };
-
-  document.querySelectorAll('#coverSwatches .swatch').forEach(btn => {
-    btn.onclick = () => {
-      data.prefs.coverPreset = btn.dataset.coverPreset;
-      data.prefs.coverImage = '';
-      applyPreferences();
-      changed();
-    };
-  });
-
-  $('coverUpload').onchange = async ev => {
-    const file = ev.target.files?.[0];
-    if (!file) return;
-    try {
-      data.prefs.coverImage = await compressImage(file, 1200, 0.8);
-      applyPreferences();
-      changed();
-      $('appearanceNotice').textContent = 'Foto de capa aplicada.';
-    } catch {
-      $('appearanceNotice').textContent = 'Não foi possível carregar essa foto.';
-    }
-  };
-
-  $('clearCoverImg').onclick = () => {
-    data.prefs.coverImage = '';
-    applyPreferences();
-    changed();
-  };
-
-  $('customCoverTitle').oninput = () => {
-    data.prefs.coverTitle = $('customCoverTitle').value;
-    applyPreferences();
-    changed();
-  };
-
-  $('customCoverQuote').oninput = () => {
-    data.prefs.coverQuote = $('customCoverQuote').value;
-    applyPreferences();
-    changed();
-  };
-
-  $('saveAppearance').onclick = async () => {
-    dirty = true;
-    if (await save()) $('appearanceNotice').textContent = 'Capa e fundo salvos na sua conta.';
-  };
-
-  $('newToday').onclick = () => {
-    $('date').value = today();
-    loadEntry($('date').value);
-    show('diario');
-  };
-
-  $('export').onclick = () => {
-    let blob = new Blob([JSON.stringify({ format: 'um-espaco-seu', version: 3, data }, null, 2)], { type: 'application/json' });
-    let a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'meu-diario-copia.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    $('backupNotice').textContent = 'Cópia baixada; ela não é criptografada.';
-  };
-
-  $('deleteAll').onclick = async () => {
-    if (!confirm('Apagar todos os registros, mandalas, figurinhas e o mapa da sua conta?')) return;
-    clearTimeout(timer);
-    if (writePromise) await writePromise;
-    try {
-      await api('/rest/v1/diarios?usuario_id=eq.' + encodeURIComponent(uid), { method: 'DELETE' });
-      data = { entries: {}, support: {}, prefs: {}, mandalaImage: '', stickers: [] };
-      dirty = false;
-      clearForm();
-      loadSupport();
-      applyPreferences();
-      drawMandalaTemplate(activeMandala);
-      renderStickers();
-      $('deleteNotice').textContent = 'Registros apagados.';
-      status('Registros apagados');
-    } catch (e) {
-      $('deleteNotice').textContent = e.message;
-    }
-  };
-
-  $('loginForm').onsubmit = async ev => {
-    ev.preventDefault();
-    $('loginNotice').textContent = '';
-    $('loginBtn').disabled = true;
-    try {
-      let response = await fetch(BASE + '/auth/v1/token?grant_type=password', {
-        method: 'POST',
-        headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value }),
-        cache: 'no-store'
-      });
-      if (!response.ok) throw Error('Não foi possível entrar. Verifique seu e-mail e senha.');
-      let session = await response.json();
-      if (!session.access_token || !session.user?.id) throw Error('Resposta de login inválida.');
-      token = session.access_token;
-      uid = session.user.id;
-      expires = Date.now() + session.expires_in * 1000;
-
-      let r = await api('/rest/v1/diarios?select=conteudo&usuario_id=eq.' + encodeURIComponent(uid));
-      let rows = await r.json();
-      if (!Array.isArray(rows)) throw Error('Não foi possível abrir os registros.');
-      let existing = rows[0]?.conteudo;
-
-      data = existing && typeof existing.entries === 'object'
-        ? {
-            entries: existing.entries || {},
-            support: existing.support || {},
-            prefs: existing.prefs || {},
-            mandalaImage: existing.mandalaImage || '',
-            stickers: Array.isArray(existing.stickers) ? existing.stickers : []
-          }
-        : { entries: {}, support: {}, prefs: {}, mandalaImage: '', stickers: [] };
-
-      dirty = false;
-      $('password').value = '';
-      $('loginScreen').hidden = true;
-      $('app').hidden = false;
-      buildStickerPicker();
-      loadEntry($('date').value);
-      applyPreferences();
-      initMandala();
-      renderStickers();
-      status('Conectado à conta');
-      show('inicio');
-    } catch (e) {
-      token = null;
-      uid = null;
-      $('loginNotice').textContent = e.message || 'Não foi possível conectar. Confira sua internet.';
-    } finally {
-      $('loginBtn').disabled = false;
-    }
-  };
-
-  $('signOut').onclick = async () => {
-    clearTimeout(timer);
-    if ((dirty || writePromise) && !(await save())) {
-      if (!confirm('Existem alterações não salvas. Sair mesmo assim?')) return;
-    }
-    token = null;
-    uid = null;
-    data = { entries: {}, support: {}, prefs: {}, mandalaImage: '', stickers: [] };
-    dirty = false;
-    clearForm();
-    loadSupport();
-    applyPreferences();
-    $('app').hidden = true;
-    $('loginScreen').hidden = false;
-    $('loginNotice').textContent = 'Você saiu da conta.';
-    window.scrollTo(0, 0);
-  };
-
-  window.addEventListener('beforeunload', e => {
-    if (dirty || writePromise) {
-      e.preventDefault();
-      e.returnValue = '';
-    }
-  });
-})();
-</script>
-</body>
-</html>
+          <label for="free">Espaço livre (texto ou voz)</label>
+          <textarea class="long" id="free" placeholder="Este espaço é todo seu — você pode digitar ou tocar em Falar por voz..."></textarea>
+          <div class="voice-bar">
+            <button type="button" class="btn secondary" id="dictateBtn">🎙️ Falar por voz (

@@ -1,0 +1,3197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Cantinho Criativo — Diário, Acolhimento, Memórias e Colorir</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter & Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Variáveis padrão e 5 temas personalizáveis */
+    :root {
+      --bg-grad-1: #ff9a9e;
+      --bg-grad-2: #fad0c4;
+      --bg-grad-3: #ffd1ff;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --secondary: #f59e0b;
+      --accent-soft: #fff1f2;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-main: #1f2937;
+      --page-wallpaper-image: none;
+    }
+
+    body.theme-sunset {
+      --bg-grad-1: #ff9a9e;
+      --bg-grad-2: #fad0c4;
+      --bg-grad-3: #ffd1ff;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --secondary: #f59e0b;
+      --accent-soft: #fff1f2;
+    }
+
+    body.theme-ocean {
+      --bg-grad-1: #4facfe;
+      --bg-grad-2: #00f2fe;
+      --bg-grad-3: #a1c4fd;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --secondary: #06b6d4;
+      --accent-soft: #f0f9ff;
+    }
+
+    body.theme-lavender {
+      --bg-grad-1: #a18cd1;
+      --bg-grad-2: #fbc2eb;
+      --bg-grad-3: #e0c3fc;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --secondary: #c084fc;
+      --accent-soft: #f5f3ff;
+    }
+
+    body.theme-forest {
+      --bg-grad-1: #43e97b;
+      --bg-grad-2: #38f9d7;
+      --bg-grad-3: #d4fc79;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --secondary: #10b981;
+      --accent-soft: #ecfdf5;
+    }
+
+    body.theme-pastel {
+      --bg-grad-1: #ffecd2;
+      --bg-grad-2: #fcb69f;
+      --bg-grad-3: #a1c4fd;
+      --primary: #f43f5e;
+      --primary-hover: #e11d48;
+      --secondary: #8b5cf6;
+      --accent-soft: #fffbeb;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fundo em camadas para suportar gradiente do tema + foto personalizada */
+    .page-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+      transition: background 0.45s ease;
+    }
+
+    .page-wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: var(--page-wallpaper-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    body.has-wallpaper .page-wallpaper-layer {
+      opacity: 1;
+    }
+
+    body.has-wallpaper .page-backdrop {
+      opacity: 0.42;
+    }
+
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 12px 32px rgba(31, 38, 135, 0.11);
+      border-radius: 1.5rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .accent-bg {
+      background-color: var(--accent-soft);
+    }
+
+    .primary-text {
+      color: var(--primary);
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+    }
+
+    .recording-dot {
+      animation: pulse-ring 1.5s infinite;
+    }
+
+    #coloringCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.55);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="theme-sunset antialiased selection:bg-pink-200 selection:text-pink-900">
+  <!-- Camadas de fundo do tema e da foto de plano de fundo -->
+  <div class="page-backdrop"></div>
+  <div id="pageWallpaperLayer" class="page-wallpaper-layer"></div>
+
+  <!-- Notificações Toast -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- Modal Lightbox para ampliar fotos -->
+  <div id="mediaLightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="closeMediaLightbox()">
+    <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeMediaLightbox()" class="absolute -top-11 right-0 text-white bg-white/20 hover:bg-white/30 px-3.5 py-1.5 rounded-full text-sm font-bold">✕ Fechar</button>
+      <img id="lightboxImg" src="" alt="Visualização ampliada" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl border-2 border-white/30" />
+      <p id="lightboxCaption" class="text-white text-sm mt-2.5 font-medium text-center"></p>
+    </div>
+  </div>
+
+  <!-- Modal de Configuração e Teste do Supabase -->
+  <div id="supabaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="glass-card max-w-lg w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xl font-bold flex items-center gap-2">
+          <span>☁️</span> Configurar & Testar Supabase
+        </h3>
+        <button type="button" onclick="toggleSupabaseModal(false)" class="p-2 rounded-xl hover:bg-gray-200/70 text-gray-600 font-bold">✕</button>
+      </div>
+      <p class="text-sm text-gray-600 mb-4">
+        Conecte sua <strong>Project URL</strong> e <strong>Anon Key</strong> para sincronizar entradas, memórias, questionários e desenhos na nuvem. Sem configuração, o app funciona 100% no modo local com fallback automático.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label for="sbUrlInput" class="block text-xs font-bold uppercase text-gray-600 mb-1">Supabase Project URL</label>
+          <input id="sbUrlInput" type="url" placeholder="https://seu-projeto.supabase.co" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm bg-white" />
+        </div>
+        <div>
+          <label for="sbKeyInput" class="block text-xs font-bold uppercase text-gray-600 mb-1">Supabase Anon Key</label>
+          <input id="sbKeyInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm bg-white" />
+        </div>
+
+        <div id="sbConnectionResult" class="hidden text-xs font-semibold p-3 rounded-xl border"></div>
+
+        <details class="text-xs text-gray-600 bg-white/80 p-3 rounded-xl border border-gray-200">
+          <summary class="font-bold cursor-pointer text-gray-800">Ver SQL recomendado para tabelas no Supabase</summary>
+          <pre class="mt-2 overflow-x-auto text-[11px] leading-relaxed text-gray-700">create table if not exists diary_entries (
+  id text primary key,
+  user_email text,
+  user_name text,
+  title text,
+  entry_date text,
+  content text,
+  mood text,
+  audio_data text,
+  created_at timestamptz default now()
+);
+create table if not exists diary_memories (
+  id text primary key,
+  user_email text,
+  title text,
+  description text,
+  memory_date text,
+  attachments jsonb,
+  created_at timestamptz default now()
+);
+create table if not exists diary_checkins (
+  id text primary key,
+  user_email text,
+  user_name text,
+  checkin_date text,
+  feeling_score text,
+  need_focus text,
+  answers jsonb,
+  created_at timestamptz default now()
+);
+create table if not exists diary_drawings (
+  id text primary key,
+  user_email text,
+  category text,
+  image_data text,
+  created_at timestamptz default now()
+);</pre>
+        </details>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-6">
+        <button type="button" onclick="testSupabaseConnection()" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs sm:text-sm font-bold transition">
+          🔌 Testar Conexão
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleSupabaseModal(false)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:bg-gray-100">Fechar</button>
+          <button type="button" onclick="saveSupabaseConfig()" class="btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md">Salvar & Conectar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. TELA DE LOGIN PERSONALIZÁVEL ==================== -->
+  <section id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full p-6 sm:p-8 relative overflow-hidden">
+      <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-white/40 blur-xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-12 w-36 h-36 rounded-full bg-white/40 blur-xl pointer-events-none"></div>
+
+      <!-- Seletor de Temas + Config Supabase -->
+      <div class="flex items-center justify-between gap-2 mb-6 relative z-10">
+        <div class="flex items-center gap-1.5 flex-wrap" title="Escolha a paleta de cores">
+          <span class="text-xs font-semibold text-gray-600 mr-0.5">Tema:</span>
+          <button type="button" onclick="applyTheme('sunset')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #ff9a9e, #f6d365);" title="Pôr do Sol"></button>
+          <button type="button" onclick="applyTheme('ocean')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #4facfe, #00f2fe);" title="Oceano"></button>
+          <button type="button" onclick="applyTheme('lavender')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);" title="Lavanda"></button>
+          <button type="button" onclick="applyTheme('forest')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #43e97b, #38f9d7);" title="Floresta"></button>
+          <button type="button" onclick="applyTheme('pastel')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #ffecd2, #fcb69f);" title="Pastel"></button>
+        </div>
+
+        <button type="button" onclick="toggleSupabaseModal(true)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white text-gray-700 shadow-sm flex items-center gap-1 transition shrink-0">
+          <span>☁️</span> <span id="sbLoginBadge">Supabase</span>
+        </button>
+      </div>
+
+      <!-- Cabeçalho do Login -->
+      <div class="text-center mb-6 relative z-10">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-md text-3xl mb-3">
+          📔🎨
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Meu Cantinho Criativo</h1>
+        <p class="text-sm text-gray-600 mt-1">Um espaço calmo para escrever, ser ouvido, guardar memórias e colorir.</p>
+      </div>
+
+      <!-- Formulário de Login -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5 relative z-10">
+        <div>
+          <label for="loginUserName" class="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-1">Seu Nome</label>
+          <input id="loginUserName" type="text" required placeholder="Ex: Jotta" class="w-full px-4 py-2.5 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm font-medium transition" />
+        </div>
+
+        <div>
+          <label for="loginEmail" class="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-1">E-mail de Acesso</label>
+          <input id="loginEmail" type="email" required placeholder="seuemail@exemplo.com" class="w-full px-4 py-2.5 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm transition" />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-1">Senha</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm pr-12 transition" />
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 p-1 text-sm" title="Mostrar ou ocultar senha">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-sm pt-0.5">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-gray-700">
+            <input id="rememberMe" type="checkbox" class="w-4 h-4 rounded text-pink-600 focus:ring-pink-500 border-gray-300" />
+            <span>Salvar senha</span>
+          </label>
+          <button type="button" onclick="clearSavedCredentials()" class="text-xs text-gray-500 hover:text-gray-700 underline">
+            Limpar dados salvos
+          </button>
+        </div>
+
+        <button type="submit" class="btn-primary w-full py-3 rounded-2xl font-bold text-base shadow-lg flex items-center justify-center gap-2">
+          <span>Entrar no Meu Espaço</span>
+          <span>✨</span>
+        </button>
+
+        <button type="button" onclick="enterQuickMode()" class="w-full py-2.5 rounded-2xl font-semibold text-sm bg-white/80 hover:bg-white text-gray-700 border border-white transition">
+          Modo Rápido de Acesso
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 2. APLICATIVO PRINCIPAL ==================== -->
+  <div id="appContainer" class="hidden min-h-screen flex flex-col">
+    <!-- Cabeçalho Fixo com Navegação entre as 4 Abas -->
+    <header class="sticky top-0 z-30 glass-card border-b border-white/60 px-4 py-3">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-xl">📔</div>
+          <div>
+            <h1 class="font-bold text-base sm:text-lg leading-tight text-gray-800">Meu Cantinho Criativo</h1>
+            <p class="text-xs text-gray-600 flex items-center gap-1.5">
+              <span id="syncStatusText" class="inline-flex items-center gap-1 text-emerald-700 font-medium">💾 Modo Local</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Navegação das 4 Abas -->
+        <nav class="flex items-center bg-white/75 p-1 rounded-2xl border border-white shadow-inner overflow-x-auto max-w-full">
+          <button type="button" id="tabDiaryBtn" onclick="switchTab('diary')" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 btn-primary shadow-sm whitespace-nowrap">
+            <span>✍️</span> <span>Diário</span>
+          </button>
+          <button type="button" id="tabCheckinsBtn" onclick="switchTab('checkins')" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-gray-700 hover:bg-white/80 whitespace-nowrap">
+            <span>🤍</span> <span>Acolhimento</span>
+          </button>
+          <button type="button" id="tabMemoriesBtn" onclick="switchTab('memories')" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-gray-700 hover:bg-white/80 whitespace-nowrap">
+            <span>📸</span> <span>Minhas Memórias</span>
+          </button>
+          <button type="button" id="tabColoringBtn" onclick="switchTab('coloring')" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-gray-700 hover:bg-white/80 whitespace-nowrap">
+            <span>🎨</span> <span>Colorir Desenhos</span>
+          </button>
+        </nav>
+
+        <!-- Ações Rápidas -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="syncWithSupabase(true)" class="p-2 rounded-xl bg-white/85 hover:bg-white text-gray-700 shadow-sm text-sm font-medium" title="Sincronizar com Supabase">
+            <span>🔄</span>
+          </button>
+          <button type="button" onclick="toggleSupabaseModal(true)" class="p-2 rounded-xl bg-white/85 hover:bg-white text-gray-700 shadow-sm text-sm" title="Configurar Supabase">
+            ☁️
+          </button>
+          <button type="button" onclick="logout()" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold text-xs sm:text-sm transition">
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BANNER INICIAL + PAINEL DE PERSONALIZAÇÃO (TEMA, NOME, PLANO DE FUNDO E CAPA DO DIÁRIO) -->
+    <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-4">
+      <div class="glass-card p-5 sm:p-6 border border-white/85">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Saudação Diária Personalizada -->
+          <div class="flex items-start sm:items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl accent-bg flex items-center justify-center text-3xl shadow-inner shrink-0">
+              ☀️
+            </div>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider primary-text" id="greetingDateSubtitle">Hoje é um novo dia</p>
+              <h2 class="text-xl sm:text-2xl font-bold text-gray-800 leading-snug mt-0.5">
+                <span id="dailyQuoteText">Todos os dias são um novo dia</span>, <span id="greetingUserName" class="primary-text underline decoration-dotted underline-offset-4">Jotta</span>!
+              </h2>
+              <p class="text-xs text-gray-600 mt-1">
+                Lembrete gentil: escrever ou não escrever hoje é sempre no seu próprio tempo, sem pressa e sem julgamentos.
+              </p>
+            </div>
+          </div>
+
+          <!-- Botão para expandir/recolher personalização da página -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="toggleHomeCustomization()" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-bold shadow-sm border border-gray-200/80 flex items-center gap-2 transition">
+              <span>🎨</span> <span id="customizeToggleLabel">Personalizar Página e Capa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Painel Expansível de Personalização da Página Inicial -->
+        <div id="homeCustomizationPanel" class="hidden mt-5 pt-5 border-t border-gray-200/80 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- 1. Cores / Tema -->
+          <div class="bg-white/85 rounded-2xl p-4 border border-gray-200/80">
+            <span class="block text-xs font-bold uppercase text-gray-600 mb-2.5">Paleta de Cores</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="applyTheme('sunset')" class="w-7 h-7 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #ff9a9e, #f6d365);" title="Pôr do Sol"></button>
+              <button type="button" onclick="applyTheme('ocean')" class="w-7 h-7 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #4facfe, #00f2fe);" title="Oceano"></button>
+              <button type="button" onclick="applyTheme('lavender')" class="w-7 h-7 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);" title="Lavanda"></button>
+              <button type="button" onclick="applyTheme('forest')" class="w-7 h-7 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #43e97b, #38f9d7);" title="Floresta"></button>
+              <button type="button" onclick="applyTheme('pastel')" class="w-7 h-7 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background: linear-gradient(135deg, #ffecd2, #fcb69f);" title="Pastel"></button>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-2">Troca as cores suaves do seu espaço.</p>
+          </div>
+
+          <!-- 2. Nome do Usuário -->
+          <div class="bg-white/85 rounded-2xl p-4 border border-gray-200/80">
+            <label for="homeUserNameInput" class="block text-xs font-bold uppercase text-gray-600 mb-2">Seu Nome na Saudação</label>
+            <div class="flex gap-1.5">
+              <input id="homeUserNameInput" type="text" placeholder="Ex: Jotta" class="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              <button type="button" onclick="saveHomeUserName()" class="btn-primary px-3 py-2 rounded-xl text-xs font-bold shrink-0">OK</button>
+            </div>
+          </div>
+
+          <!-- 3. Foto de Plano de Fundo da Página -->
+          <div class="bg-white/85 rounded-2xl p-4 border border-gray-200/80 flex flex-col justify-between">
+            <div>
+              <span class="block text-xs font-bold uppercase text-gray-600 mb-2">Plano de Fundo da Página</span>
+              <div id="wallpaperPreviewBox" class="hidden items-center gap-2 mb-2">
+                <img id="wallpaperPreviewImg" src="" alt="Prévia do plano de fundo" class="w-11 h-11 rounded-lg object-cover border border-gray-200" />
+                <span class="text-[11px] text-gray-600 font-medium truncate flex-1">Foto ativa</span>
+                <button type="button" onclick="removeCustomWallpaper()" class="text-xs text-rose-600 hover:text-rose-800 font-bold px-1.5" title="Remover plano de fundo">✕</button>
+              </div>
+            </div>
+            <label class="cursor-pointer py-2 px-3 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <span>🖼️</span> <span>Escolher Foto de Fundo</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleWallpaperUpload(event)" />
+            </label>
+          </div>
+
+          <!-- 4. Foto de Capa do Diário -->
+          <div class="bg-white/85 rounded-2xl p-4 border border-gray-200/80 flex flex-col justify-between">
+            <div>
+              <span class="block text-xs font-bold uppercase text-gray-600 mb-2">Capa do Diário</span>
+              <div id="coverPreviewBox" class="hidden items-center gap-2 mb-2">
+                <img id="coverPreviewImg" src="" alt="Prévia da capa do diário" class="w-11 h-11 rounded-lg object-cover border border-gray-200" />
+                <span class="text-[11px] text-gray-600 font-medium truncate flex-1">Capa ativa</span>
+                <button type="button" onclick="removeCustomCover()" class="text-xs text-rose-600 hover:text-rose-800 font-bold px-1.5" title="Remover capa do diário">✕</button>
+              </div>
+            </div>
+            <label class="cursor-pointer py-2 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <span>📖</span> <span>Escolher Capa do Diário</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTEÚDO DAS 4 ABAS -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6">
+
+      <!-- ==================== ABA 1: DIÁRIO ==================== -->
+      <section id="diaryView" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Coluna Esquerda: Capa do Diário + Editor + Figurinhas + Gravador -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Capa Personalizada do Diário (quando definida pelo usuário) -->
+          <div id="diaryCoverBanner" class="hidden glass-card overflow-hidden border border-white/85">
+            <div class="relative h-44 sm:h-52 w-full bg-gray-200">
+              <img id="diaryCoverBannerImg" src="" alt="Capa personalizada do diário" onclick="openMediaLightbox(this.src, 'Capa do Diário')" class="w-full h-full object-cover cursor-zoom-in" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent flex items-end justify-between p-4">
+                <div class="text-white">
+                  <span class="text-[11px] uppercase tracking-wider font-bold bg-white/25 backdrop-blur-sm px-2.5 py-0.5 rounded-full">Capa do Diário</span>
+                  <h3 class="text-lg sm:text-xl font-bold mt-1" id="diaryCoverOwnerTitle">Caderno de Jotta</h3>
+                </div>
+                <button type="button" onclick="removeCustomCover()" class="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-rose-700 text-xs font-bold shadow">
+                  Remover Capa
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                <span>📖</span> Nova Página do Diário
+              </h2>
+              <span id="currentDateBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-white text-gray-600 shadow-sm"></span>
+            </div>
+
+            <!-- Título, Data e Humor -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+              <div class="sm:col-span-5">
+                <input id="entryTitle" type="text" placeholder="Título da anotação..." class="w-full px-4 py-2.5 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm font-medium" />
+              </div>
+              <div class="sm:col-span-3">
+                <input id="entryDate" type="date" class="w-full px-3 py-2.5 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-xs sm:text-sm font-medium" />
+              </div>
+              <div class="sm:col-span-4">
+                <select id="entryMood" class="w-full px-3 py-2.5 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm font-medium">
+                  <option value="😊 Feliz">😊 Feliz</option>
+                  <option value="🥰 Grato(a)">🥰 Grato(a)</option>
+                  <option value="😌 Calmo(a)">😌 Calmo(a)</option>
+                  <option value="🪫 Esgotado(a)">🪫 Esgotado(a)</option>
+                  <option value="😐 Apático(a)">😐 Apático(a)</option>
+                  <option value="🔋 Sem energia">🔋 Sem energia</option>
+                  <option value="🛋️ Zero disposição">🛋️ Zero disposição</option>
+                  <option value="🙄 Sem saco">🙄 Sem saco</option>
+                  <option value="😒 Intolerante">😒 Intolerante</option>
+                  <option value="😠 Irritado(a)">😠 Irritado(a)</option>
+                  <option value="😶 Indiferente">😶 Indiferente</option>
+                  <option value="😢 Triste">😢 Triste</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Área de Texto -->
+            <div class="relative mb-3">
+              <textarea id="entryContent" rows="6" placeholder="Escreva no seu ritmo... Você pode escrever poucas linhas ou bastante coisa, e inserir figurinhas direto no texto clicando nelas abaixo." class="w-full p-4 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-base leading-relaxed resize-y"></textarea>
+            </div>
+
+            <!-- Figurinhas inseridas diretamente no texto -->
+            <div class="bg-white/85 rounded-2xl p-3.5 border border-gray-200/80 mb-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-600 flex items-center gap-1.5">
+                  <span>🏷️</span> Figurinhas para o Texto
+                </span>
+                <span class="text-[11px] text-gray-500">Clique para inserir na posição do cursor</span>
+              </div>
+
+              <div id="stickerCategories" class="flex gap-1.5 overflow-x-auto pb-2 mb-2"></div>
+              <div id="stickerGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-44 overflow-y-auto p-1"></div>
+            </div>
+
+            <!-- Gravador de Áudio do Diário -->
+            <div class="bg-white/85 rounded-2xl p-4 border border-gray-200/90 mb-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
+                  <span>🎙️</span> Nota de Voz do Diário
+                </span>
+                <span id="diaryAudioTimer" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700">00:00</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnDiaryStartRecord" onclick="startAudioRecording('diary')" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+                  <span>●</span> Gravar Áudio
+                </button>
+
+                <button type="button" id="btnDiaryStopRecord" onclick="stopAudioRecording('diary')" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white recording-dot"></span> Concluir
+                </button>
+
+                <button type="button" id="btnDiaryCancelRecord" onclick="cancelAudioRecording('diary')" class="hidden px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+                  <span>✕</span> Cancelar
+                </button>
+              </div>
+
+              <div id="diaryAudioPreviewBox" class="hidden mt-3 pt-3 border-t border-gray-200 flex flex-col gap-2">
+                <div class="flex flex-col sm:flex-row items-center gap-3">
+                  <audio id="diaryAudioPreviewPlayer" controls playsinline preload="metadata" onerror="handleAudioPlayerError('diary')" class="w-full h-9 rounded-lg"></audio>
+                  <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+                    <button type="button" onclick="reRecordAudio('diary')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1 transition">
+                      <span>🎙️</span> Regravar
+                    </button>
+                    <button type="button" onclick="deleteDraftAudio('diary')" class="px-3 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold flex items-center gap-1 transition">
+                      <span>🗑️</span> Excluir Áudio
+                    </button>
+                  </div>
+                </div>
+                <p id="diaryAudioErrorMsg" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="resetDiaryForm()" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-gray-600 hover:bg-white/70 transition">
+                Limpar
+              </button>
+              <button type="button" onclick="saveDiaryEntry()" class="btn-primary px-6 py-2.5 rounded-2xl text-sm font-bold shadow-md flex items-center gap-2">
+                <span>💾</span> Salvar no Diário
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Entradas Salvas -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-card p-5">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                <span>📚</span> Entradas Salvas
+              </h3>
+              <span id="entriesCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full accent-bg primary-text">0 entradas</span>
+            </div>
+
+            <input id="searchEntriesInput" type="text" oninput="renderDiaryEntries()" placeholder="Buscar por título, data, humor ou texto..." class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-gray-200 text-xs mb-4 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+
+            <div id="diaryEntriesList" class="space-y-3 max-h-[660px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: QUESTIONÁRIOS INTERATIVOS DE ACOLHIMENTO ==================== -->
+      <section id="checkinsView" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="glass-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <span>🤍</span> Questionários de Acolhimento
+              </h2>
+              <span class="text-xs font-bold px-3 py-1 rounded-full accent-bg primary-text">Sem pressa • Sem julgamentos</span>
+            </div>
+
+            <!-- Manifesto claro e acolhedor -->
+            <div class="bg-white/90 rounded-2xl p-4 border border-pink-100 mb-5">
+              <p class="text-sm text-gray-700 leading-relaxed">
+                Este espaço existe para você <strong>ser acolhido, entendido, respeitado e ouvido</strong>.
+                <strong>Escrever ou não escrever é sempre no seu próprio tempo</strong> — você pode responder só o que fizer sentido hoje, pular qualquer pergunta, marcar apenas uma opção ou deixar em branco sem culpa nenhuma.
+              </p>
+            </div>
+
+            <!-- Escala emocional acolhedora -->
+            <div class="mb-5">
+              <label class="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-2">
+                1. Como está o seu respiro interno agora? (Opcional)
+              </label>
+              <div id="feelingScaleOptions" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Foco de acolhimento do momento -->
+            <div class="mb-5">
+              <label class="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-2">
+                2. O que você mais gostaria de sentir agora? (Opcional)
+              </label>
+              <div id="needFocusOptions" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <!-- Perguntas interativas suaves -->
+            <div id="gentleQuestionsContainer" class="space-y-4 mb-6"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-200/80">
+              <button type="button" onclick="resetCheckinForm()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-gray-600 hover:bg-white/80 transition">
+                Pular / Limpar Tudo
+              </button>
+              <button type="button" onclick="saveCheckinReflection()" class="btn-primary px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-2">
+                <span>🌿</span> Guardar Reflexão no Meu Tempo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Histórico de Reflexões Acolhidas -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-card p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                <span>🌱</span> Seus Registros de Escuta
+              </h3>
+              <span id="checkinsCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full accent-bg primary-text">0 registros</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-4">Cada registro guarda exatamente o que você escolheu compartilhar, no seu ritmo.</p>
+            <div id="checkinsHistoryList" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: MINHAS MEMÓRIAS ==================== -->
+      <section id="memoriesView" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-5">
+          <div class="glass-card p-5 sm:p-6">
+            <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2 mb-1">
+              <span>📸</span> Nova Memória Multimídia
+            </h2>
+            <p class="text-xs text-gray-600 mb-4">Anexe fotos, vídeos, arquivos de áudio, documentos ou grave sua voz diretamente aqui.</p>
+
+            <div class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Título</label>
+                <input id="memoryTitle" type="text" placeholder="Ex: Tarde tranquila, Conquista..." class="w-full px-4 py-2.5 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm font-medium" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Data</label>
+                <input id="memoryDate" type="date" class="w-full px-4 py-2.5 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Descrição</label>
+                <textarea id="memoryDescription" rows="3" placeholder="Escreva os detalhes dessa memória se quiser..." class="w-full p-3.5 rounded-2xl bg-white/95 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm resize-y"></textarea>
+              </div>
+
+              <!-- Anexar Mídias e Arquivos -->
+              <div class="bg-white/85 rounded-2xl p-3.5 border border-gray-200">
+                <span class="block text-xs font-bold uppercase text-gray-600 mb-2.5">Anexar Mídias e Arquivos</span>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <span>🖼️</span> <span>Inserir Foto</span>
+                    <input type="file" accept="image/*" multiple class="hidden" onchange="handleMemoryFileUpload(event, 'image')" />
+                  </label>
+
+                  <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <span>🎬</span> <span>Inserir Vídeo</span>
+                    <input type="file" accept="video/*" class="hidden" onchange="handleMemoryFileUpload(event, 'video')" />
+                  </label>
+
+                  <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <span>🎵</span> <span>Arquivo Áudio</span>
+                    <input type="file" accept="audio/*" class="hidden" onchange="handleMemoryFileUpload(event, 'audio')" />
+                  </label>
+
+                  <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <span>📎</span> <span>Inserir Arquivo</span>
+                    <input type="file" multiple class="hidden" onchange="handleMemoryFileUpload(event, 'file')" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Gravar Áudio na Memória -->
+              <div class="bg-white/85 rounded-2xl p-3.5 border border-gray-200">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase text-gray-700 flex items-center gap-1">
+                    <span>🎙️</span> Gravar Áudio na Memória
+                  </span>
+                  <span id="memoryAudioTimer" class="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">00:00</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="btnMemoryStartRecord" onclick="startAudioRecording('memory')" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
+                    <span>●</span> Gravar Áudio
+                  </button>
+
+                  <button type="button" id="btnMemoryStopRecord" onclick="stopAudioRecording('memory')" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
+                    <span class="w-2 h-2 rounded-full bg-white recording-dot"></span> Concluir
+                  </button>
+
+                  <button type="button" id="btnMemoryCancelRecord" onclick="cancelAudioRecording('memory')" class="hidden px-3.5 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-semibold flex items-center gap-1 transition">
+                    <span>✕</span> Cancelar
+                  </button>
+                </div>
+
+                <div id="memoryAudioPreviewBox" class="hidden mt-3 pt-2.5 border-t border-gray-200 flex flex-col gap-2">
+                  <audio id="memoryAudioPreviewPlayer" controls playsinline preload="metadata" onerror="handleAudioPlayerError('memory')" class="w-full h-8"></audio>
+                  <p id="memoryAudioErrorMsg" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+                  <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="reRecordAudio('memory')" class="px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold">
+                      🎙️ Regravar
+                    </button>
+                    <button type="button" onclick="deleteDraftAudio('memory')" class="px-3 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">
+                      🗑️ Excluir Áudio Gravado
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Lista de Anexos Prontos -->
+              <div id="memoryDraftAttachmentsBox" class="hidden bg-white/90 rounded-2xl p-3 border border-pink-200">
+                <span class="block text-xs font-bold text-gray-700 mb-2">Anexos prontos:</span>
+                <div id="memoryDraftAttachmentsList" class="space-y-2"></div>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="resetMemoryForm()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-gray-600 hover:bg-white/70">Limpar</button>
+                <button type="button" onclick="saveMemory()" class="btn-primary px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5">
+                  <span>💖</span> Salvar Memória
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Álbum de Memórias -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="glass-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                <span>🎞️</span> Álbum de Memórias
+              </h3>
+              <div class="flex items-center gap-2">
+                <select id="memoryFilterType" onchange="renderMemories()" class="px-3 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-700">
+                  <option value="all">Todas as mídias</option>
+                  <option value="image">🖼️ Fotos</option>
+                  <option value="video">🎬 Vídeos</option>
+                  <option value="audio">🎙️ Áudios</option>
+                  <option value="file">📎 Arquivos</option>
+                </select>
+                <span id="memoriesCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full accent-bg primary-text">0 memórias</span>
+              </div>
+            </div>
+
+            <div id="memoriesTimelineList" class="space-y-4 max-h-[680px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 4: COLORIR DESENHOS ==================== -->
+      <section id="coloringView" class="hidden space-y-5">
+        <div class="glass-card p-4 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <span>🎨</span> Caderno de Colorir
+              </h2>
+              <p class="text-xs sm:text-sm text-gray-600">10 ilustrações em 5 categorias com contornos fechados para balde de tinta ou pincel.</p>
+            </div>
+
+            <div id="drawingCategoryTabs" class="flex flex-wrap gap-2">
+              <button type="button" onclick="selectDrawingCategory('mandalas')" data-cat="mandalas" class="cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold btn-primary shadow-sm">
+                🕸️ Mandalas
+              </button>
+              <button type="button" onclick="selectDrawingCategory('animais')" data-cat="animais" class="cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/80 text-gray-700 hover:bg-white">
+                🦉 Animais
+              </button>
+              <button type="button" onclick="selectDrawingCategory('praia')" data-cat="praia" class="cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/80 text-gray-700 hover:bg-white">
+                🏖️ Praia
+              </button>
+              <button type="button" onclick="selectDrawingCategory('flores')" data-cat="flores" class="cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/80 text-gray-700 hover:bg-white">
+                🌹 Flores
+              </button>
+              <button type="button" onclick="selectDrawingCategory('paisagens')" data-cat="paisagens" class="cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/80 text-gray-700 hover:bg-white">
+                ⛰️ Paisagens
+              </button>
+            </div>
+          </div>
+
+          <div id="drawingSubmodels" class="flex items-center gap-2 overflow-x-auto pb-2 mb-4"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-4 bg-white/90 rounded-2xl p-4 border border-gray-200 space-y-4">
+              <div>
+                <span class="block text-xs font-bold uppercase text-gray-600 mb-2">Ferramenta</span>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" id="toolFillBtn" onclick="setPaintTool('fill')" class="py-2.5 px-2 rounded-xl text-xs font-bold btn-primary flex flex-col items-center gap-1 shadow-sm">
+                    <span class="text-base">🪣</span>
+                    <span>Balde Tinta</span>
+                  </button>
+                  <button type="button" id="toolBrushBtn" onclick="setPaintTool('brush')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 flex flex-col items-center gap-1">
+                    <span class="text-base">🖌️</span>
+                    <span>Pincel</span>
+                  </button>
+                  <button type="button" id="toolEraserBtn" onclick="setPaintTool('eraser')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 flex flex-col items-center gap-1">
+                    <span class="text-base">🧽</span>
+                    <span>Borracha</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                  <span>Espessura</span>
+                  <span id="brushSizeLabel">6 px</span>
+                </div>
+                <input id="brushSizeSlider" type="range" min="1" max="36" value="6" oninput="updateBrushSize(this.value)" class="w-full accent-pink-600 cursor-pointer" />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase text-gray-600">Paleta de Cores</span>
+                  <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 cursor-pointer bg-gray-100 px-2.5 py-1 rounded-lg hover:bg-gray-200">
+                    <span>Cor:</span>
+                    <input id="customColorPicker" type="color" value="#ec4899" onchange="selectPaintColor(this.value)" class="w-5 h-5 border-0 bg-transparent cursor-pointer" />
+                  </label>
+                </div>
+                <div id="colorPaletteGrid" class="grid grid-cols-7 gap-2"></div>
+              </div>
+
+              <div class="pt-2 border-t border-gray-200 grid grid-cols-2 gap-2">
+                <button type="button" onclick="undoCanvas()" class="py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center justify-center gap-1">
+                  <span>↩️</span> Desfazer
+                </button>
+                <button type="button" onclick="reloadCurrentTemplate()" class="py-2 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold flex items-center justify-center gap-1">
+                  <span>🧹</span> Limpar
+                </button>
+                <button type="button" onclick="saveDrawingToGallery()" class="py-2.5 px-3 rounded-xl btn-primary text-xs font-bold flex items-center justify-center gap-1 shadow-sm">
+                  <span>💾</span> Salvar Galeria
+                </button>
+                <button type="button" onclick="downloadDrawingPNG()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1 shadow-sm">
+                  <span>⬇️</span> Baixar PNG
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 flex flex-col items-center">
+              <div class="w-full max-w-[650px] bg-white rounded-3xl p-2 sm:p-3 shadow-lg border-2 border-white">
+                <canvas id="coloringCanvas" width="700" height="700" class="w-full h-auto rounded-2xl border border-gray-200"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Galeria de Desenhos Salvos -->
+        <div class="glass-card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+              <span>🖼️</span> Galeria de Desenhos Salvos
+            </h3>
+            <span id="drawingsCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full accent-bg primary-text">0 artes</span>
+          </div>
+          <div id="savedDrawingsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== SCRIPT COMPLETO ==================== -->
+  <script>
+    /* ==========================================================================
+       1. INDEXEDDB COM FALLBACK PARA LOCALSTORAGE
+       ========================================================================== */
+    const DB_NAME = "MeuCantinhoCriativoDB_v4";
+    const DB_VERSION = 1;
+    let idbInstance = null;
+
+    function openIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (idbInstance) return resolve(idbInstance);
+        if (!window.indexedDB) return reject(new Error("IndexedDB indisponível"));
+        const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("memories")) {
+            db.createObjectStore("memories", { keyPath: "id" });
+          }
+          if (!db.objectStoreNames.contains("drawings")) {
+            db.createObjectStore("drawings", { keyPath: "id" });
+          }
+          if (!db.objectStoreNames.contains("appearance")) {
+            db.createObjectStore("appearance", { keyPath: "key" });
+          }
+        };
+        request.onsuccess = (e) => {
+          idbInstance = e.target.result;
+          resolve(idbInstance);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function idbGetAll(storeName) {
+      try {
+        const db = await openIndexedDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readonly");
+          const store = tx.objectStore(storeName);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        return JSON.parse(localStorage.getItem("mcc_" + storeName) || "[]");
+      }
+    }
+
+    async function idbPut(storeName, item) {
+      try {
+        const db = await openIndexedDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readwrite");
+          const store = tx.objectStore(storeName);
+          const req = store.put(item);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        const list = JSON.parse(localStorage.getItem("mcc_" + storeName) || "[]");
+        const idx = list.findIndex((x) => (x.id || x.key) === (item.id || item.key));
+        if (idx >= 0) list[idx] = item;
+        else list.unshift(item);
+        localStorage.setItem("mcc_" + storeName, JSON.stringify(list));
+      }
+    }
+
+    async function idbDelete(storeName, keyOrId) {
+      try {
+        const db = await openIndexedDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readwrite");
+          const store = tx.objectStore(storeName);
+          const req = store.delete(keyOrId);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        const list = JSON.parse(localStorage.getItem("mcc_" + storeName) || "[]").filter(
+          (x) => (x.id || x.key) !== keyOrId
+        );
+        localStorage.setItem("mcc_" + storeName, JSON.stringify(list));
+      }
+    }
+
+    /* ==========================================================================
+       2. SUPABASE CLIENT, TESTE DE CONEXÃO E SINCRONIZAÇÃO
+       ========================================================================== */
+    let supabaseClient = null;
+    let currentUserEmail = null;
+    let currentUserName = "Jotta";
+
+    function initSupabase() {
+      const url = (localStorage.getItem("mcc_sb_url") || "").trim();
+      const key = (localStorage.getItem("mcc_sb_key") || "").trim();
+
+      document.getElementById("sbUrlInput").value = url;
+      document.getElementById("sbKeyInput").value = key;
+
+      if (url && key && window.supabase && typeof window.supabase.createClient === "function") {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          document.getElementById("sbLoginBadge").textContent = "Supabase Ativo";
+          document.getElementById("syncStatusText").innerHTML = "☁️ Conectado ao Supabase";
+          return true;
+        } catch (err) {
+          console.error("Falha ao inicializar Supabase:", err);
+        }
+      }
+
+      supabaseClient = null;
+      document.getElementById("sbLoginBadge").textContent = "Configurar Supabase";
+      document.getElementById("syncStatusText").innerHTML = "💾 Modo Local";
+      return false;
+    }
+
+    function toggleSupabaseModal(show) {
+      const modal = document.getElementById("supabaseModal");
+      if (show) {
+        document.getElementById("sbConnectionResult").classList.add("hidden");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    async function testSupabaseConnection() {
+      const url = document.getElementById("sbUrlInput").value.trim();
+      const key = document.getElementById("sbKeyInput").value.trim();
+      const resultBox = document.getElementById("sbConnectionResult");
+
+      resultBox.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200");
+
+      if (!url || !key || !window.supabase) {
+        resultBox.textContent = "Preencha a Project URL e a Anon Key antes de testar.";
+        resultBox.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+        return;
+      }
+
+      try {
+        const testClient = window.supabase.createClient(url, key);
+        const { error } = await testClient.from("diary_entries").select("id").limit(1);
+        if (error) {
+          resultBox.textContent = `Credenciais alcançadas, mas houve aviso na tabela: ${error.message}`;
+          resultBox.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+        } else {
+          resultBox.textContent = "Conexão bem-sucedida com o Supabase! Tabela pronta para sincronização.";
+          resultBox.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+        }
+      } catch (err) {
+        resultBox.textContent = `Falha ao testar conexão: ${err.message || err}`;
+        resultBox.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+      }
+    }
+
+    function saveSupabaseConfig() {
+      const url = document.getElementById("sbUrlInput").value.trim();
+      const key = document.getElementById("sbKeyInput").value.trim();
+      localStorage.setItem("mcc_sb_url", url);
+      localStorage.setItem("mcc_sb_key", key);
+      const connected = initSupabase();
+      toggleSupabaseModal(false);
+      showToast(connected ? "Supabase configurado com sucesso!" : "Configuração salva em modo local.", connected ? "success" : "info");
+      if (connected && currentUserEmail) {
+        syncWithSupabase(true);
+      }
+    }
+
+    async function syncWithSupabase(notify = true) {
+      if (!supabaseClient) {
+        if (notify) toggleSupabaseModal(true);
+        return;
+      }
+
+      try {
+        const localEntries = getLocalEntries();
+        if (localEntries.length) {
+          await supabaseClient.from("diary_entries").upsert(localEntries);
+        }
+        const { data: remoteEntries, error: errEntries } = await supabaseClient
+          .from("diary_entries")
+          .select("*")
+          .eq("user_email", currentUserEmail)
+          .order("created_at", { ascending: false });
+
+        if (!errEntries && remoteEntries) {
+          const map = new Map();
+          [...remoteEntries, ...localEntries].forEach((item) => map.set(item.id, item));
+          setLocalEntries(Array.from(map.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)));
+          renderDiaryEntries();
+        }
+
+        const localCheckins = getLocalCheckins();
+        if (localCheckins.length) {
+          await supabaseClient.from("diary_checkins").upsert(localCheckins);
+        }
+
+        const localMemories = await idbGetAll("memories");
+        if (localMemories.length) {
+          await supabaseClient.from("diary_memories").upsert(localMemories);
+        }
+        const { data: remoteMemories, error: errMem } = await supabaseClient
+          .from("diary_memories")
+          .select("*")
+          .eq("user_email", currentUserEmail)
+          .order("created_at", { ascending: false });
+
+        if (!errMem && remoteMemories) {
+          for (const item of remoteMemories) {
+            await idbPut("memories", item);
+          }
+          await renderMemories();
+        }
+
+        const localDrawings = await idbGetAll("drawings");
+        if (localDrawings.length) {
+          await supabaseClient.from("diary_drawings").upsert(localDrawings);
+        }
+        const { data: remoteDrawings, error: errDraw } = await supabaseClient
+          .from("diary_drawings")
+          .select("*")
+          .eq("user_email", currentUserEmail)
+          .order("created_at", { ascending: false });
+
+        if (!errDraw && remoteDrawings) {
+          for (const item of remoteDrawings) {
+            await idbPut("drawings", item);
+          }
+          await renderSavedDrawings();
+        }
+
+        if (notify) showToast("Sincronizado com o Supabase!", "success");
+      } catch (err) {
+        console.error("Erro na sincronização:", err);
+        if (notify) showToast("Sincronização pendente ou em modo local.", "info");
+      }
+    }
+
+    /* ==========================================================================
+       3. APARÊNCIA: TEMAS, PLANO DE FUNDO DA PÁGINA E CAPA DO DIÁRIO
+       ========================================================================== */
+    let customWallpaperData = null;
+    let customCoverData = null;
+
+    function applyTheme(themeName) {
+      document.body.classList.remove("theme-sunset", "theme-ocean", "theme-lavender", "theme-forest", "theme-pastel");
+      document.body.classList.add(`theme-${themeName}`);
+      localStorage.setItem("mcc_theme", themeName);
+    }
+
+    function applyWallpaperVisual(dataUrl) {
+      customWallpaperData = dataUrl || null;
+      const previewBox = document.getElementById("wallpaperPreviewBox");
+      const previewImg = document.getElementById("wallpaperPreviewImg");
+
+      if (customWallpaperData) {
+        document.documentElement.style.setProperty("--page-wallpaper-image", `url("${customWallpaperData}")`);
+        document.body.classList.add("has-wallpaper");
+        previewImg.src = customWallpaperData;
+        previewBox.classList.remove("hidden");
+        previewBox.classList.add("flex");
+      } else {
+        document.documentElement.style.setProperty("--page-wallpaper-image", "none");
+        document.body.classList.remove("has-wallpaper");
+        previewImg.src = "";
+        previewBox.classList.add("hidden");
+        previewBox.classList.remove("flex");
+      }
+    }
+
+    function applyCoverVisual(dataUrl) {
+      customCoverData = dataUrl || null;
+      const previewBox = document.getElementById("coverPreviewBox");
+      const previewImg = document.getElementById("coverPreviewImg");
+      const banner = document.getElementById("diaryCoverBanner");
+      const bannerImg = document.getElementById("diaryCoverBannerImg");
+      const ownerTitle = document.getElementById("diaryCoverOwnerTitle");
+
+      ownerTitle.textContent = `Caderno de ${currentUserName || "Jotta"}`;
+
+      if (customCoverData) {
+        previewImg.src = customCoverData;
+        previewBox.classList.remove("hidden");
+        previewBox.classList.add("flex");
+        bannerImg.src = customCoverData;
+        banner.classList.remove("hidden");
+      } else {
+        previewImg.src = "";
+        previewBox.classList.add("hidden");
+        previewBox.classList.remove("flex");
+        bannerImg.src = "";
+        banner.classList.add("hidden");
+      }
+    }
+
+    async function loadSavedAppearance() {
+      const savedTheme = localStorage.getItem("mcc_theme") || "sunset";
+      applyTheme(savedTheme);
+
+      const items = await idbGetAll("appearance");
+      const wpItem = items.find((i) => i.key === "wallpaper");
+      const cvItem = items.find((i) => i.key === "cover");
+
+      const wpData = (wpItem && wpItem.dataUrl) || localStorage.getItem("mcc_wallpaper_fallback") || null;
+      const cvData = (cvItem && cvItem.dataUrl) || localStorage.getItem("mcc_cover_fallback") || null;
+
+      applyWallpaperVisual(wpData);
+      applyCoverVisual(cvData);
+    }
+
+    function handleWallpaperUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) {
+        showToast("Escolha uma foto de até 15MB para o plano de fundo.", "error");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        applyWallpaperVisual(dataUrl);
+        await idbPut("appearance", { key: "wallpaper", dataUrl });
+        try {
+          localStorage.setItem("mcc_wallpaper_fallback", dataUrl);
+        } catch (e) {}
+        showToast("Plano de fundo da página atualizado!", "success");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    async function removeCustomWallpaper() {
+      applyWallpaperVisual(null);
+      await idbDelete("appearance", "wallpaper");
+      localStorage.removeItem("mcc_wallpaper_fallback");
+      showToast("Plano de fundo removido.", "info");
+    }
+
+    function handleCoverUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) {
+        showToast("Escolha uma foto de até 15MB para a capa do diário.", "error");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        applyCoverVisual(dataUrl);
+        await idbPut("appearance", { key: "cover", dataUrl });
+        try {
+          localStorage.setItem("mcc_cover_fallback", dataUrl);
+        } catch (e) {}
+        showToast("Capa do diário atualizada!", "success");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    async function removeCustomCover() {
+      applyCoverVisual(null);
+      await idbDelete("appearance", "cover");
+      localStorage.removeItem("mcc_cover_fallback");
+      showToast("Capa do diário removida.", "info");
+    }
+
+    function toggleHomeCustomization() {
+      const panel = document.getElementById("homeCustomizationPanel");
+      const label = document.getElementById("customizeToggleLabel");
+      const willOpen = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !willOpen);
+      document.getElementById("homeUserNameInput").value = currentUserName;
+      label.textContent = willOpen ? "Fechar Personalização" : "Personalizar Página e Capa";
+    }
+
+    /* ==========================================================================
+       4. SAUDAÇÃO DIÁRIA, NOME DO USUÁRIO, TOASTS E LOGIN
+       ========================================================================== */
+    const DAILY_MESSAGES = [
+      "Todos os dias são um novo dia",
+      "Hoje é uma nova chance de respirar no seu ritmo",
+      "Cada amanhecer traz um recomeço possível para você",
+      "Que este novo dia seja gentil e sem pressa",
+      "Um novo dia chegou com espaço para o que você sentir",
+      "Hoje também é um dia válido para ir devagar",
+      "Novos capítulos começam quando um novo dia nasce",
+      "Que você encontre pequenos momentos de respiro hoje",
+      "Todo dia carrega uma nova oportunidade de se ouvir",
+      "Hoje é um novo dia para cuidar de você do seu jeito"
+    ];
+
+    function updateDailyGreeting() {
+      const now = new Date();
+      const startOfYear = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - startOfYear) / (1000 * 60 * 60 * 24));
+      const quote = DAILY_MESSAGES[dayOfYear % DAILY_MESSAGES.length];
+
+      document.getElementById("dailyQuoteText").textContent = quote;
+      document.getElementById("greetingUserName").textContent = currentUserName || "Jotta";
+      document.getElementById("homeUserNameInput").value = currentUserName || "Jotta";
+      document.getElementById("diaryCoverOwnerTitle").textContent = `Caderno de ${currentUserName || "Jotta"}`;
+
+      const fullDate = now.toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+      document.getElementById("greetingDateSubtitle").textContent = fullDate;
+      document.getElementById("currentDateBadge").textContent = now.toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "short"
+      });
+    }
+
+    function saveHomeUserName() {
+      const typed = document.getElementById("homeUserNameInput").value.trim();
+      if (!typed) {
+        showToast("Digite um nome para exibir na saudação.", "error");
+        return;
+      }
+      currentUserName = typed;
+      localStorage.setItem("mcc_user_name", currentUserName);
+
+      const savedCreds = JSON.parse(localStorage.getItem("mcc_saved_creds") || "null");
+      if (savedCreds) {
+        savedCreds.name = currentUserName;
+        localStorage.setItem("mcc_saved_creds", JSON.stringify(savedCreds));
+      }
+
+      updateDailyGreeting();
+      showToast(`Saudação atualizada para ${currentUserName}!`, "success");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const palette = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-gray-800 text-white"
+      };
+      toast.className = `${palette[type] || palette.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function loadSavedLogin() {
+      const savedName = localStorage.getItem("mcc_user_name") || "";
+      const savedCreds = JSON.parse(localStorage.getItem("mcc_saved_creds") || "null");
+
+      if (savedName) {
+        document.getElementById("loginUserName").value = savedName;
+      }
+
+      if (savedCreds && savedCreds.remember) {
+        document.getElementById("loginUserName").value = savedCreds.name || savedName;
+        document.getElementById("loginEmail").value = savedCreds.email || "";
+        document.getElementById("loginPassword").value = savedCreds.password || "";
+        document.getElementById("rememberMe").checked = true;
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById("loginPassword");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function clearSavedCredentials() {
+      localStorage.removeItem("mcc_saved_creds");
+      document.getElementById("loginEmail").value = "";
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("rememberMe").checked = false;
+      showToast("Credenciais salvas removidas.", "info");
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const name = document.getElementById("loginUserName").value.trim() || "Jotta";
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const remember = document.getElementById("rememberMe").checked;
+
+      if (!email || !password) {
+        showToast("Preencha seu e-mail e senha.", "error");
+        return;
+      }
+
+      localStorage.setItem("mcc_user_name", name);
+      if (remember) {
+        localStorage.setItem("mcc_saved_creds", JSON.stringify({ name, email, password, remember: true }));
+      } else {
+        localStorage.removeItem("mcc_saved_creds");
+      }
+
+      startAppSession(email, name);
+    }
+
+    function enterQuickMode() {
+      const typedName = document.getElementById("loginUserName").value.trim() || localStorage.getItem("mcc_user_name") || "Jotta";
+      localStorage.setItem("mcc_user_name", typedName);
+      startAppSession("rapido@diario.local", typedName);
+    }
+
+    async function startAppSession(email, name) {
+      currentUserEmail = email;
+      currentUserName = name;
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appContainer").classList.remove("hidden");
+
+      const todayStr = new Date().toISOString().split("T")[0];
+      if (!document.getElementById("entryDate").value) document.getElementById("entryDate").value = todayStr;
+      if (!document.getElementById("memoryDate").value) document.getElementById("memoryDate").value = todayStr;
+
+      updateDailyGreeting();
+      applyCoverVisual(customCoverData);
+      renderDiaryEntries();
+      renderCheckins();
+      await renderMemories();
+      await renderSavedDrawings();
+      initCanvasSystem();
+
+      if (supabaseClient) {
+        syncWithSupabase(false);
+      }
+      showToast(`Bem-vindo(a), ${currentUserName}!`, "success");
+    }
+
+    function logout() {
+      currentUserEmail = null;
+      document.getElementById("appContainer").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      showToast("Sessão encerrada.", "info");
+    }
+
+    function switchTab(tab) {
+      const views = {
+        diary: document.getElementById("diaryView"),
+        checkins: document.getElementById("checkinsView"),
+        memories: document.getElementById("memoriesView"),
+        coloring: document.getElementById("coloringView")
+      };
+      const btns = {
+        diary: document.getElementById("tabDiaryBtn"),
+        checkins: document.getElementById("tabCheckinsBtn"),
+        memories: document.getElementById("tabMemoriesBtn"),
+        coloring: document.getElementById("tabColoringBtn")
+      };
+
+      Object.keys(views).forEach((key) => {
+        if (key === tab) {
+          views[key].classList.remove("hidden");
+          btns[key].className = "px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 btn-primary shadow-sm whitespace-nowrap";
+        } else {
+          views[key].classList.add("hidden");
+          btns[key].className = "px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-gray-700 hover:bg-white/80 whitespace-nowrap";
+        }
+      });
+    }
+
+    /* ==========================================================================
+       5. FIGURINHAS DO DIÁRIO (RAIVA, TRISTEZA, EMOÇÕES E DIA A DIA)
+       ========================================================================== */
+    const STICKER_PACKS = {
+      "Emoções": [
+        { icon: "🪫", label: "Esgotado" },
+        { icon: "😐", label: "Apático" },
+        { icon: "🔋", label: "Sem energia" },
+        { icon: "🛋️", label: "Zero disposição" },
+        { icon: "🙄", label: "Sem saco" },
+        { icon: "😒", label: "Intolerante" },
+        { icon: "😠", label: "Irritado" },
+        { icon: "😶", label: "Indiferente" },
+        { icon: "🫠", label: "Derretendo" },
+        { icon: "🥱", label: "Exausto" },
+        { icon: "🌀", label: "Sobrecarregado" },
+        { icon: "💭", label: "Pensativo" },
+        { icon: "😌", label: "Aliviado" },
+        { icon: "🥰", label: "Grato" },
+        { icon: "✨", label: "Inspirado" },
+        { icon: "🤍", label: "Em paz" }
+      ],
+      "Raiva": [
+        { icon: "😡", label: "Raiva" },
+        { icon: "🤬", label: "Explodindo" },
+        { icon: "💢", label: "Tensão" },
+        { icon: "😤", label: "Bufando" },
+        { icon: "😠", label: "Irritado" },
+        { icon: "😒", label: "Intolerante" },
+        { icon: "🙄", label: "Sem saco" },
+        { icon: "🌋", label: "No limite" },
+        { icon: "🔥", label: "Fervendo" },
+        { icon: "👊", label: "Frustrado" },
+        { icon: "⚡", label: "Estressado" },
+        { icon: "🙅", label: "Chega" }
+      ],
+      "Tristeza": [
+        { icon: "😢", label: "Triste" },
+        { icon: "😭", label: "Chorando" },
+        { icon: "😔", label: "Cabisbaixo" },
+        { icon: "😞", label: "Desanimado" },
+        { icon: "💔", label: "Partido" },
+        { icon: "🌧️", label: "Melancólico" },
+        { icon: "🥺", label: "Sensível" },
+        { icon: "🥀", label: "Saudade" },
+        { icon: "🫂", label: "Desabafo" },
+        { icon: "☁️", label: "Nublado" },
+        { icon: "💧", label: "Lágrimas" },
+        { icon: "🕯️", label: "Reflexão" }
+      ],
+      "Dia a Dia": [
+        { icon: "☕", label: "Café" },
+        { icon: "🎧", label: "Música" },
+        { icon: "📖", label: "Leitura" },
+        { icon: "🌿", label: "Natureza" },
+        { icon: "🌙", label: "Noite" },
+        { icon: "☀️", label: "Manhã" },
+        { icon: "🌈", label: "Esperança" },
+        { icon: "🍀", label: "Sorte" }
+      ]
+    };
+
+    let activeStickerCat = "Emoções";
+
+    function initStickersUI() {
+      const catContainer = document.getElementById("stickerCategories");
+      catContainer.innerHTML = Object.keys(STICKER_PACKS)
+        .map(
+          (cat) => `
+          <button type="button" onclick="selectStickerCategory('${cat}')"
+            class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+              cat === activeStickerCat ? "btn-primary shadow-sm" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }">
+            ${cat}
+          </button>
+        `
+        )
+        .join("");
+
+      const grid = document.getElementById("stickerGrid");
+      grid.innerHTML = STICKER_PACKS[activeStickerCat]
+        .map(
+          (item) => `
+          <button type="button" onclick="insertStickerIntoText('${item.icon}')"
+            class="px-2 py-1.5 rounded-xl bg-gray-50 hover:bg-pink-50 border border-gray-200/80 active:scale-95 transition flex items-center gap-1.5 text-left"
+            title="Inserir ${item.label} (${item.icon}) no texto">
+            <span class="text-xl leading-none shrink-0">${item.icon}</span>
+            <span class="text-[11px] font-medium text-gray-700 truncate">${item.label}</span>
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    function selectStickerCategory(cat) {
+      activeStickerCat = cat;
+      initStickersUI();
+    }
+
+    function insertStickerIntoText(sticker) {
+      const textarea = document.getElementById("entryContent");
+      const start = textarea.selectionStart ?? textarea.value.length;
+      const end = textarea.selectionEnd ?? textarea.value.length;
+      const text = textarea.value;
+      textarea.value = text.substring(0, start) + sticker + text.substring(end);
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd = start + sticker.length;
+    }
+
+    /* ==========================================================================
+       6. GRAVADOR DE ÁUDIO RESILIENTE (IOS / SAFARI / ANDROID / DESKTOP)
+       ========================================================================== */
+    let activeRecorderContext = null;
+    let mediaRecorder = null;
+    let chosenRecorderMimeType = "";
+    let audioChunks = [];
+    let recordingStream = null;
+    let recordingCancelled = false;
+    let recordingTimerInterval = null;
+    let recordingSeconds = 0;
+
+    const draftAudioData = {
+      diary: null,
+      memory: null
+    };
+
+    function detectSupportedAudioMimeType() {
+      if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+        return "";
+      }
+      const candidates = [
+        "audio/mp4",
+        "audio/mp4;codecs=mp4a.40.2",
+        "audio/aac",
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/ogg;codecs=opus"
+      ];
+      for (const mime of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported(mime)) {
+            return mime;
+          }
+        } catch (err) {}
+      }
+      return "";
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function getAudioEls(ctx) {
+      const cap = ctx === "diary" ? "Diary" : "Memory";
+      return {
+        timer: document.getElementById(`${ctx}AudioTimer`),
+        btnStart: document.getElementById(`btn${cap}StartRecord`),
+        btnStop: document.getElementById(`btn${cap}StopRecord`),
+        btnCancel: document.getElementById(`btn${cap}CancelRecord`),
+        previewBox: document.getElementById(`${ctx}AudioPreviewBox`),
+        player: document.getElementById(`${ctx}AudioPreviewPlayer`),
+        errorMsg: document.getElementById(`${ctx}AudioErrorMsg`)
+      };
+    }
+
+    function setAudioErrorMessage(ctx, message) {
+      const els = getAudioEls(ctx);
+      if (!els.errorMsg) return;
+      if (message) {
+        els.errorMsg.textContent = message;
+        els.errorMsg.classList.remove("hidden");
+      } else {
+        els.errorMsg.textContent = "";
+        els.errorMsg.classList.add("hidden");
+      }
+    }
+
+    function handleAudioPlayerError(ctx) {
+      const els = getAudioEls(ctx);
+      if (!els.player || !els.player.getAttribute("src") || !draftAudioData[ctx]) {
+        return;
+      }
+      draftAudioData[ctx] = null;
+      setAudioErrorMessage(
+        ctx,
+        "Não foi possível reproduzir este áudio no navegador. Clique em 'Regravar' ou 'Excluir Áudio' para tentar novamente."
+      );
+    }
+
+    function stopStreamTracks() {
+      if (recordingStream) {
+        recordingStream.getTracks().forEach((track) => {
+          try {
+            track.stop();
+          } catch (e) {}
+        });
+        recordingStream = null;
+      }
+    }
+
+    function resetRecordingButtons(ctx) {
+      const els = getAudioEls(ctx);
+      els.btnStart.classList.remove("hidden");
+      els.btnStop.classList.add("hidden");
+      els.btnCancel.classList.add("hidden");
+    }
+
+    async function startAudioRecording(ctx) {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        showToast("Já existe uma gravação em andamento.", "error");
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        showToast("Gravação de áudio não suportada neste navegador.", "error");
+        return;
+      }
+
+      const els = getAudioEls(ctx);
+      setAudioErrorMessage(ctx, "");
+
+      try {
+        recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeRecorderContext = ctx;
+        audioChunks = [];
+        recordingCancelled = false;
+        chosenRecorderMimeType = detectSupportedAudioMimeType();
+
+        try {
+          mediaRecorder = chosenRecorderMimeType
+            ? new MediaRecorder(recordingStream, { mimeType: chosenRecorderMimeType })
+            : new MediaRecorder(recordingStream);
+        } catch (err) {
+          chosenRecorderMimeType = "";
+          mediaRecorder = new MediaRecorder(recordingStream);
+        }
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            audioChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onerror = () => {
+          stopStreamTracks();
+          clearInterval(recordingTimerInterval);
+          resetRecordingButtons(ctx);
+          draftAudioData[ctx] = null;
+          els.previewBox.classList.remove("hidden");
+          setAudioErrorMessage(
+            ctx,
+            "Erro durante a captura do áudio. Clique em 'Regravar' ou 'Excluir Áudio'."
+          );
+        };
+
+        mediaRecorder.onstop = () => {
+          const recorderActualMime = (mediaRecorder && mediaRecorder.mimeType) || "";
+          const chunkMime = (audioChunks[0] && audioChunks[0].type) || "";
+          const finalMimeType = recorderActualMime || chosenRecorderMimeType || chunkMime || "";
+
+          stopStreamTracks();
+          clearInterval(recordingTimerInterval);
+          mediaRecorder = null;
+
+          if (recordingCancelled) {
+            audioChunks = [];
+            chosenRecorderMimeType = "";
+            els.timer.textContent = "00:00";
+            showToast("Gravação cancelada.", "info");
+            return;
+          }
+
+          if (!audioChunks.length) {
+            audioChunks = [];
+            chosenRecorderMimeType = "";
+            draftAudioData[ctx] = null;
+            els.previewBox.classList.remove("hidden");
+            setAudioErrorMessage(
+              ctx,
+              "Nenhum dado de áudio foi capturado. Clique em 'Regravar' ou 'Excluir Áudio'."
+            );
+            return;
+          }
+
+          const blob = finalMimeType
+            ? new Blob(audioChunks, { type: finalMimeType })
+            : new Blob(audioChunks);
+
+          audioChunks = [];
+          chosenRecorderMimeType = "";
+
+          if (!blob || blob.size <= 0) {
+            draftAudioData[ctx] = null;
+            els.previewBox.classList.remove("hidden");
+            setAudioErrorMessage(
+              ctx,
+              "O áudio ficou vazio. Clique em 'Regravar' ou 'Excluir Áudio'."
+            );
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onerror = () => {
+            draftAudioData[ctx] = null;
+            els.previewBox.classList.remove("hidden");
+            setAudioErrorMessage(
+              ctx,
+              "Falha ao ler o áudio gravado. Clique em 'Regravar' ou 'Excluir Áudio'."
+            );
+          };
+          reader.onloadend = () => {
+            if (!reader.result || typeof reader.result !== "string") {
+              draftAudioData[ctx] = null;
+              els.previewBox.classList.remove("hidden");
+              setAudioErrorMessage(
+                ctx,
+                "Não foi possível preparar o áudio. Clique em 'Regravar' ou 'Excluir Áudio'."
+              );
+              return;
+            }
+            setAudioErrorMessage(ctx, "");
+            draftAudioData[ctx] = reader.result;
+            els.player.src = reader.result;
+            try {
+              els.player.load();
+            } catch (e) {}
+            els.previewBox.classList.remove("hidden");
+            showToast("Áudio gravado com sucesso!", "success");
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start(250);
+        recordingSeconds = 0;
+        els.timer.textContent = "00:00";
+        recordingTimerInterval = setInterval(() => {
+          recordingSeconds++;
+          els.timer.textContent = formatTimer(recordingSeconds);
+        }, 1000);
+
+        els.btnStart.classList.add("hidden");
+        els.btnStop.classList.remove("hidden");
+        els.btnCancel.classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        stopStreamTracks();
+        clearInterval(recordingTimerInterval);
+        resetRecordingButtons(ctx);
+        showToast("Permissão de microfone negada ou indisponível.", "error");
+      }
+    }
+
+    function stopAudioRecording(ctx) {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        recordingCancelled = false;
+        try {
+          if (typeof mediaRecorder.requestData === "function") {
+            mediaRecorder.requestData();
+          }
+        } catch (err) {}
+        try {
+          mediaRecorder.stop();
+        } catch (err) {
+          mediaRecorder = null;
+          stopStreamTracks();
+          clearInterval(recordingTimerInterval);
+          resetRecordingButtons(ctx);
+          setAudioErrorMessage(
+            ctx,
+            "Não foi possível concluir a gravação. Clique em 'Regravar' para tentar novamente."
+          );
+          getAudioEls(ctx).previewBox.classList.remove("hidden");
+        }
+      }
+      resetRecordingButtons(ctx);
+    }
+
+    function cancelAudioRecording(ctx) {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        recordingCancelled = true;
+        try {
+          mediaRecorder.stop();
+        } catch (err) {
+          mediaRecorder = null;
+          audioChunks = [];
+          chosenRecorderMimeType = "";
+          stopStreamTracks();
+          clearInterval(recordingTimerInterval);
+          getAudioEls(ctx).timer.textContent = "00:00";
+          showToast("Gravação cancelada.", "info");
+        }
+      } else {
+        audioChunks = [];
+        chosenRecorderMimeType = "";
+        stopStreamTracks();
+        clearInterval(recordingTimerInterval);
+        getAudioEls(ctx).timer.textContent = "00:00";
+      }
+      resetRecordingButtons(ctx);
+    }
+
+    function deleteDraftAudio(ctx) {
+      draftAudioData[ctx] = null;
+      audioChunks = [];
+      chosenRecorderMimeType = "";
+      const els = getAudioEls(ctx);
+      setAudioErrorMessage(ctx, "");
+      try {
+        els.player.pause();
+      } catch (e) {}
+      els.player.removeAttribute("src");
+      try {
+        els.player.load();
+      } catch (e) {}
+      els.previewBox.classList.add("hidden");
+      els.timer.textContent = "00:00";
+      showToast("Áudio excluído.", "info");
+    }
+
+    function reRecordAudio(ctx) {
+      deleteDraftAudio(ctx);
+      startAudioRecording(ctx);
+    }
+
+    /* ==========================================================================
+       7. DIÁRIO: SALVAR, LISTAR, REPRODUZIR ÁUDIO E EXCLUIR
+       ========================================================================== */
+    function getLocalEntries() {
+      return JSON.parse(localStorage.getItem("mcc_entries") || "[]");
+    }
+
+    function setLocalEntries(entries) {
+      localStorage.setItem("mcc_entries", JSON.stringify(entries));
+    }
+
+    async function saveDiaryEntry() {
+      const title = document.getElementById("entryTitle").value.trim() || "Anotação sem título";
+      const entryDate = document.getElementById("entryDate").value || new Date().toISOString().split("T")[0];
+      const mood = document.getElementById("entryMood").value;
+      const content = document.getElementById("entryContent").value.trim();
+
+      if (!content && !draftAudioData.diary) {
+        showToast("Escreva algo ou grave um áudio antes de salvar.", "error");
+        return;
+      }
+
+      const newEntry = {
+        id: "entry_" + Date.now(),
+        user_email: currentUserEmail || "rapido@diario.local",
+        user_name: currentUserName,
+        title,
+        entry_date: entryDate,
+        mood,
+        content,
+        audio_data: draftAudioData.diary,
+        created_at: new Date().toISOString()
+      };
+
+      const entries = getLocalEntries();
+      entries.unshift(newEntry);
+      setLocalEntries(entries);
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("diary_entries").upsert(newEntry);
+        } catch (err) {}
+      }
+
+      resetDiaryForm();
+      renderDiaryEntries();
+      showToast("Entrada salva no diário!", "success");
+    }
+
+    function resetDiaryForm() {
+      document.getElementById("entryTitle").value = "";
+      document.getElementById("entryDate").value = new Date().toISOString().split("T")[0];
+      document.getElementById("entryContent").value = "";
+      deleteDraftAudio("diary");
+    }
+
+    async function deleteDiaryEntry(id) {
+      const updated = getLocalEntries().filter((e) => e.id !== id);
+      setLocalEntries(updated);
+      renderDiaryEntries();
+      showToast("Entrada excluída.", "info");
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("diary_entries").delete().eq("id", id);
+        } catch (err) {}
+      }
+    }
+
+    async function deleteSavedEntryAudio(id) {
+      const entries = getLocalEntries();
+      const idx = entries.findIndex((e) => e.id === id);
+      if (idx !== -1) {
+        entries[idx].audio_data = null;
+        setLocalEntries(entries);
+        renderDiaryEntries();
+        showToast("Áudio excluído da entrada.", "info");
+
+        if (supabaseClient) {
+          try {
+            await supabaseClient.from("diary_entries").update({ audio_data: null }).eq("id", id);
+          } catch (err) {}
+        }
+      }
+    }
+
+    function renderDiaryEntries() {
+      const listEl = document.getElementById("diaryEntriesList");
+      const query = (document.getElementById("searchEntriesInput").value || "").toLowerCase();
+      const allEntries = getLocalEntries();
+      const filtered = allEntries.filter(
+        (e) =>
+          (e.title || "").toLowerCase().includes(query) ||
+          (e.content || "").toLowerCase().includes(query) ||
+          (e.mood || "").toLowerCase().includes(query) ||
+          (e.entry_date || "").toLowerCase().includes(query)
+      );
+
+      document.getElementById("entriesCountBadge").textContent = `${allEntries.length} ${allEntries.length === 1 ? "entrada" : "entradas"}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 bg-white/65 rounded-2xl border border-dashed border-gray-300">
+            <p class="text-3xl mb-2">📖</p>
+            <p class="text-sm font-semibold text-gray-700">Nenhuma entrada por aqui ainda</p>
+            <p class="text-xs text-gray-500 mt-1">Quando quiser, escreva, insira figurinhas ou grave um áudio no seu tempo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((entry) => {
+          const dateLabel = entry.entry_date
+            ? new Date(entry.entry_date + "T12:00:00").toLocaleDateString("pt-BR", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+              })
+            : new Date(entry.created_at).toLocaleDateString("pt-BR");
+
+          const audioHtml = entry.audio_data
+            ? `<div class="mt-3 pt-2 border-t border-gray-200/80 flex items-center gap-2">
+                 <audio controls playsinline preload="metadata" src="${entry.audio_data}" class="w-full h-8"></audio>
+                 <button type="button" onclick="deleteSavedEntryAudio('${entry.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold shrink-0">🗑️ Áudio</button>
+               </div>`
+            : "";
+
+          return `
+            <article class="bg-white/95 rounded-2xl p-4 shadow-sm border border-gray-100 transition hover:shadow-md">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full accent-bg primary-text">${escapeHtml(entry.mood)}</span>
+                    <span class="text-[11px] text-gray-500 font-medium">📅 ${dateLabel}</span>
+                  </div>
+                  <h4 class="font-bold text-gray-800 text-sm sm:text-base">${escapeHtml(entry.title)}</h4>
+                </div>
+                <button type="button" onclick="deleteDiaryEntry('${entry.id}')" class="text-gray-400 hover:text-rose-600 p-1 rounded-lg transition text-xs" title="Excluir entrada">🗑️</button>
+              </div>
+              ${entry.content ? `<p class="text-sm text-gray-700 mt-2 whitespace-pre-line leading-relaxed">${escapeHtml(entry.content)}</p>` : ""}
+              ${audioHtml}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ==========================================================================
+       8. QUESTIONÁRIOS INTERATIVOS DE ACOLHIMENTO (SER OUVIDO, ENTENDIDO, RESPEITADO E ACOLHIDO)
+       ========================================================================== */
+    const FEELING_OPTIONS = [
+      "🌊 Calmo ou em paz",
+      "🪫 Cansado ou esgotado",
+      "🌫️ Confuso ou nublado",
+      "🌧️ Sensível ou triste",
+      "⚡ Tenso ou irritado",
+      "🤍 Só precisando de um espaço"
+    ];
+
+    const NEED_OPTIONS = [
+      "🫂 Ser acolhido(a)",
+      "💡 Ser entendido(a)",
+      "🕊️ Ser respeitado(a) no meu tempo",
+      "👂 Ser ouvido(a) sem pressa"
+    ];
+
+    const GENTLE_QUESTIONS = [
+      {
+        id: "q_heard",
+        pillar: "Ser ouvido(a)",
+        prompt: "Se você pudesse falar algo em voz alta hoje sem ninguém interromper, o que diria?",
+        choices: ["Queria desabafar", "Queria silêncio", "Ainda não sei dizer", "Prefiro pular"]
+      },
+      {
+        id: "q_understood",
+        pillar: "Ser entendido(a)",
+        prompt: "O que você sente que muitas vezes passa despercebido ou não é compreendido ao seu redor?",
+        choices: ["Meu ritmo interno", "Meu cansaço", "Minhas emoções", "Prefiro pular"]
+      },
+      {
+        id: "q_respected",
+        pillar: "Ser respeitado(a)",
+        prompt: "Qual limite ou ritmo seu merece ser respeitado hoje (inclusive o direito de não escrever muito)?",
+        choices: ["Ir devagar", "Não me cobrar", "Dizer não / pausar", "Prefiro pular"]
+      },
+      {
+        id: "q_welcomed",
+        pillar: "Ser acolhido(a)",
+        prompt: "Que gesto gentil ou palavra acolhedora você gostaria de receber agora?",
+        choices: ["Você não precisa resolver tudo hoje", "Seu tempo é válido", "Está tudo bem sentir assim", "Prefiro pular"]
+      }
+    ];
+
+    let selectedFeeling = "";
+    let selectedNeed = "";
+    const selectedQuestionChoices = {};
+
+    function initCheckinsUI() {
+      const feelingEl = document.getElementById("feelingScaleOptions");
+      feelingEl.innerHTML = FEELING_OPTIONS.map(
+        (opt) => `
+        <button type="button" onclick="selectFeelingOption(this)" data-val="${escapeHtml(opt)}"
+          class="checkin-feeling-btn px-3 py-2.5 rounded-2xl text-xs font-semibold text-left border transition ${
+            selectedFeeling === opt
+              ? "btn-primary border-transparent shadow-sm"
+              : "bg-white/90 hover:bg-white text-gray-700 border-gray-200"
+          }">
+          ${escapeHtml(opt)}
+        </button>
+      `
+      ).join("");
+
+      const needEl = document.getElementById("needFocusOptions");
+      needEl.innerHTML = NEED_OPTIONS.map(
+        (opt) => `
+        <button type="button" onclick="selectNeedOption(this)" data-val="${escapeHtml(opt)}"
+          class="checkin-need-btn px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-left border transition ${
+            selectedNeed === opt
+              ? "btn-primary border-transparent shadow-sm"
+              : "bg-white/90 hover:bg-white text-gray-700 border-gray-200"
+          }">
+          ${escapeHtml(opt)}
+        </button>
+      `
+      ).join("");
+
+      const qContainer = document.getElementById("gentleQuestionsContainer");
+      qContainer.innerHTML = GENTLE_QUESTIONS.map((q) => {
+        const currentChoice = selectedQuestionChoices[q.id] || "";
+        return `
+          <div class="bg-white/90 rounded-2xl p-4 border border-gray-200/85">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider primary-text">${escapeHtml(q.pillar)}</span>
+              <span class="text-[11px] text-gray-400">Opcional</span>
+            </div>
+            <p class="text-sm font-semibold text-gray-800 mb-2.5">${escapeHtml(q.prompt)}</p>
+            <div class="flex flex-wrap gap-1.5 mb-2.5">
+              ${q.choices
+                .map(
+                  (ch) => `
+                <button type="button" onclick="selectQuestionChoice('${q.id}', '${escapeHtml(ch)}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+                    currentChoice === ch
+                      ? "btn-primary border-transparent shadow-sm"
+                      : "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200"
+                  }">
+                  ${escapeHtml(ch)}
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+            <textarea id="checkin_note_${q.id}" rows="2" placeholder="Se quiser escrever algo livre aqui, este espaço é seu (ou deixe em branco)..."
+              class="w-full p-3 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-pink-400 resize-y"></textarea>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectFeelingOption(btn) {
+      const val = btn.dataset.val;
+      selectedFeeling = selectedFeeling === val ? "" : val;
+      initCheckinsUI();
+    }
+
+    function selectNeedOption(btn) {
+      const val = btn.dataset.val;
+      selectedNeed = selectedNeed === val ? "" : val;
+      initCheckinsUI();
+    }
+
+    function selectQuestionChoice(qId, choice) {
+      selectedQuestionChoices[qId] = selectedQuestionChoices[qId] === choice ? "" : choice;
+      const notesBackup = {};
+      GENTLE_QUESTIONS.forEach((q) => {
+        const el = document.getElementById(`checkin_note_${q.id}`);
+        if (el) notesBackup[q.id] = el.value;
+      });
+      initCheckinsUI();
+      GENTLE_QUESTIONS.forEach((q) => {
+        const el = document.getElementById(`checkin_note_${q.id}`);
+        if (el && notesBackup[q.id] !== undefined) el.value = notesBackup[q.id];
+      });
+    }
+
+    function getLocalCheckins() {
+      return JSON.parse(localStorage.getItem("mcc_checkins") || "[]");
+    }
+
+    function setLocalCheckins(list) {
+      localStorage.setItem("mcc_checkins", JSON.stringify(list));
+    }
+
+    async function saveCheckinReflection() {
+      const answers = [];
+      GENTLE_QUESTIONS.forEach((q) => {
+        const choice = selectedQuestionChoices[q.id] || "";
+        const noteEl = document.getElementById(`checkin_note_${q.id}`);
+        const note = noteEl ? noteEl.value.trim() : "";
+        if (choice || note) {
+          answers.push({
+            id: q.id,
+            pillar: q.pillar,
+            prompt: q.prompt,
+            choice,
+            note
+          });
+        }
+      });
+
+      if (!selectedFeeling && !selectedNeed && answers.length === 0) {
+        showToast("Você pode escolher uma opção, escrever algo ou pular quando quiser.", "info");
+        return;
+      }
+
+      const record = {
+        id: "checkin_" + Date.now(),
+        user_email: currentUserEmail || "rapido@diario.local",
+        user_name: currentUserName,
+        checkin_date: new Date().toISOString().split("T")[0],
+        feeling_score: selectedFeeling,
+        need_focus: selectedNeed,
+        answers,
+        created_at: new Date().toISOString()
+      };
+
+      const list = getLocalCheckins();
+      list.unshift(record);
+      setLocalCheckins(list);
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("diary_checkins").upsert(record);
+        } catch (err) {}
+      }
+
+      resetCheckinForm();
+      renderCheckins();
+      showToast("Sua reflexão foi guardada no seu tempo.", "success");
+    }
+
+    function resetCheckinForm() {
+      selectedFeeling = "";
+      selectedNeed = "";
+      Object.keys(selectedQuestionChoices).forEach((k) => delete selectedQuestionChoices[k]);
+      initCheckinsUI();
+    }
+
+    async function deleteCheckinRecord(id) {
+      const updated = getLocalCheckins().filter((c) => c.id !== id);
+      setLocalCheckins(updated);
+      renderCheckins();
+      showToast("Registro removido.", "info");
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("diary_checkins").delete().eq("id", id);
+        } catch (err) {}
+      }
+    }
+
+    function renderCheckins() {
+      const listEl = document.getElementById("checkinsHistoryList");
+      const all = getLocalCheckins();
+      document.getElementById("checkinsCountBadge").textContent = `${all.length} ${all.length === 1 ? "registro" : "registros"}`;
+
+      if (!all.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 bg-white/65 rounded-2xl border border-dashed border-gray-300">
+            <p class="text-3xl mb-2">🤍</p>
+            <p class="text-sm font-semibold text-gray-700">Nenhum registro salvo ainda</p>
+            <p class="text-xs text-gray-500 mt-1">Sem pressa: use este espaço apenas quando sentir vontade.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = all
+        .map((item) => {
+          const dateLabel = item.checkin_date
+            ? new Date(item.checkin_date + "T12:00:00").toLocaleDateString("pt-BR", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+              })
+            : new Date(item.created_at).toLocaleDateString("pt-BR");
+
+          const answersHtml = (item.answers || [])
+            .map(
+              (a) => `
+              <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-100 text-xs mt-2">
+                <span class="font-bold primary-text">${escapeHtml(a.pillar)}</span>
+                ${a.choice ? `<span class="ml-1.5 inline-block px-2 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700 font-medium">${escapeHtml(a.choice)}</span>` : ""}
+                ${a.note ? `<p class="text-gray-700 mt-1.5 whitespace-pre-line">${escapeHtml(a.note)}</p>` : ""}
+              </div>
+            `
+            )
+            .join("");
+
+          return `
+            <article class="bg-white/95 rounded-2xl p-4 shadow-sm border border-gray-100">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] text-gray-500 font-medium">📅 ${dateLabel}</span>
+                  <div class="flex flex-wrap gap-1.5 mt-1">
+                    ${item.feeling_score ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full accent-bg primary-text">${escapeHtml(item.feeling_score)}</span>` : ""}
+                    ${item.need_focus ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700">${escapeHtml(item.need_focus)}</span>` : ""}
+                  </div>
+                </div>
+                <button type="button" onclick="deleteCheckinRecord('${item.id}')" class="text-gray-400 hover:text-rose-600 p-1 rounded-lg text-xs" title="Excluir registro">🗑️</button>
+              </div>
+              ${answersHtml}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    /* ==========================================================================
+       9. MINHAS MEMÓRIAS (FOTO COM ZOOM, VÍDEO, ÁUDIO, GRAVAÇÃO E ARQUIVO)
+       ========================================================================== */
+    let draftMemoryAttachments = [];
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function handleMemoryFileUpload(event, kind) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach((file) => {
+        if (file.size > 25 * 1024 * 1024) {
+          showToast(`"${file.name}" ultrapassa o limite de 25MB.`, "error");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          let detectedKind = kind;
+          if (file.type.startsWith("image/")) detectedKind = "image";
+          else if (file.type.startsWith("video/")) detectedKind = "video";
+          else if (file.type.startsWith("audio/")) detectedKind = "audio";
+
+          draftMemoryAttachments.push({
+            id: "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            kind: detectedKind,
+            name: file.name,
+            mimeType: file.type || "application/octet-stream",
+            dataUrl: reader.result,
+            sizeLabel: formatFileSize(file.size)
+          });
+          renderDraftMemoryAttachments();
+          showToast(`"${file.name}" anexado.`, "success");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      event.target.value = "";
+    }
+
+    function removeDraftMemoryAttachment(attId) {
+      draftMemoryAttachments = draftMemoryAttachments.filter((a) => a.id !== attId);
+      renderDraftMemoryAttachments();
+    }
+
+    function renderDraftMemoryAttachments() {
+      const box = document.getElementById("memoryDraftAttachmentsBox");
+      const list = document.getElementById("memoryDraftAttachmentsList");
+
+      if (!draftMemoryAttachments.length) {
+        box.classList.add("hidden");
+        list.innerHTML = "";
+        return;
+      }
+
+      box.classList.remove("hidden");
+      const icons = { image: "🖼️", video: "🎬", audio: "🎵", file: "📎" };
+      list.innerHTML = draftMemoryAttachments
+        .map(
+          (att) => `
+          <div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-2 rounded-xl border border-gray-200 text-xs">
+            <div class="flex items-center gap-2 truncate">
+              <span>${icons[att.kind] || "📎"}</span>
+              <span class="font-semibold text-gray-700 truncate">${escapeHtml(att.name)}</span>
+              <span class="text-gray-400 shrink-0">(${att.sizeLabel})</span>
+            </div>
+            <button type="button" onclick="removeDraftMemoryAttachment('${att.id}')" class="text-rose-600 hover:text-rose-800 font-bold px-1.5">✕</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    async function saveMemory() {
+      const title = document.getElementById("memoryTitle").value.trim() || "Memória sem título";
+      const memoryDate = document.getElementById("memoryDate").value || new Date().toISOString().split("T")[0];
+      const description = document.getElementById("memoryDescription").value.trim();
+
+      const allAttachments = [...draftMemoryAttachments];
+      if (draftAudioData.memory) {
+        allAttachments.push({
+          id: "att_voice_" + Date.now(),
+          kind: "audio",
+          name: "Gravação de Voz",
+          mimeType: "audio/mp4",
+          dataUrl: draftAudioData.memory,
+          sizeLabel: "Áudio gravado"
+        });
+      }
+
+      if (!description && allAttachments.length === 0) {
+        showToast("Adicione uma descrição, foto, vídeo, áudio ou arquivo.", "error");
+        return;
+      }
+
+      const newMemory = {
+        id: "mem_" + Date.now(),
+        user_email: currentUserEmail || "rapido@diario.local",
+        title,
+        memory_date: memoryDate,
+        description,
+        attachments: allAttachments,
+        created_at: new Date().toISOString()
+      };
+
+      await idbPut("memories", newMemory);
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("diary_memories").upsert(newMemory);
+        } catch (err) {}
+      }
+
+      resetMemoryForm();
+      await renderMemories();
+      showToast("Memória salva no álbum!", "success");
+    }
+
+    function resetMemoryForm() {
+      document.getElementById("memoryTitle").value = "";
+      document.getElementById("memoryDescription").value = "";
+      document.getElementById("memoryDate").value = new Date().toISOString().split("T")[0];
+      draftMemoryAttachments = [];
+      renderDraftMemoryAttachments();
+      deleteDraftAudio("memory");
+    }
+
+    async function deleteMemory(id) {
+      await idbDelete("memories", id);
+      await renderMemories();
+      showToast("Memória excluída.", "info");
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("diary_memories").delete().eq("id", id);
+        } catch (err) {}
+      }
+    }
+
+    function openMediaLightbox(src, caption) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightboxCaption").textContent = caption || "";
+      const modal = document.getElementById("mediaLightboxModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeMediaLightbox() {
+      const modal = document.getElementById("mediaLightboxModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function renderMemories() {
+      const listEl = document.getElementById("memoriesTimelineList");
+      const filterType = document.getElementById("memoryFilterType").value;
+      const allMemories = (await idbGetAll("memories")).sort(
+        (a, b) => new Date(b.created_at) - new Date(a.created_at)
+      );
+
+      document.getElementById("memoriesCountBadge").textContent = `${allMemories.length} ${allMemories.length === 1 ? "memória" : "memórias"}`;
+
+      const filtered =
+        filterType === "all"
+          ? allMemories
+          : allMemories.filter((m) => (m.attachments || []).some((a) => a.kind === filterType));
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 px-4 bg-white/65 rounded-2xl border border-dashed border-gray-300">
+            <p class="text-3xl mb-2">🎞️</p>
+            <p class="text-sm font-semibold text-gray-700">Nenhuma memória nesta categoria</p>
+            <p class="text-xs text-gray-500 mt-1">Anexe fotos, vídeos, áudios, arquivos ou grave um áudio ao lado.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((mem) => {
+          const displayDate = mem.memory_date
+            ? new Date(mem.memory_date + "T12:00:00").toLocaleDateString("pt-BR", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+              })
+            : "";
+
+          const images = (mem.attachments || []).filter((a) => a.kind === "image");
+          const videos = (mem.attachments || []).filter((a) => a.kind === "video");
+          const audios = (mem.attachments || []).filter((a) => a.kind === "audio");
+          const files = (mem.attachments || []).filter((a) => a.kind === "file");
+
+          const imagesHtml = images.length
+            ? `<div class="grid ${images.length === 1 ? "grid-cols-1" : "grid-cols-2"} gap-2 mt-3">
+                ${images
+                  .map(
+                    (img) => `
+                  <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}"
+                    onclick="openMediaLightbox('${img.dataUrl}', '${escapeHtml(mem.title)}')"
+                    class="w-full max-h-64 object-cover rounded-2xl border border-gray-100 cursor-zoom-in hover:opacity-95 transition" />
+                `
+                  )
+                  .join("")}
+              </div>`
+            : "";
+
+          const videosHtml = videos.length
+            ? `<div class="space-y-2 mt-3">
+                ${videos
+                  .map(
+                    (vid) => `
+                  <div class="rounded-2xl overflow-hidden border border-gray-200 bg-black">
+                    <video controls playsinline src="${vid.dataUrl}" class="w-full max-h-72"></video>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>`
+            : "";
+
+          const audiosHtml = audios.length
+            ? `<div class="space-y-2 mt-3">
+                ${audios
+                  .map(
+                    (aud) => `
+                  <div class="bg-gray-50 p-2.5 rounded-xl border border-gray-200">
+                    <span class="block text-[11px] font-semibold text-gray-600 mb-1">🎙️ ${escapeHtml(aud.name)}</span>
+                    <audio controls playsinline preload="metadata" src="${aud.dataUrl}" class="w-full h-8"></audio>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>`
+            : "";
+
+          const filesHtml = files.length
+            ? `<div class="flex flex-wrap gap-2 mt-3">
+                ${files
+                  .map(
+                    (f) => `
+                  <a href="${f.dataUrl}" download="${escapeHtml(f.name)}"
+                    class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold transition">
+                    <span>📎</span>
+                    <span class="max-w-[180px] truncate">${escapeHtml(f.name)}</span>
+                    <span>⬇️</span>
+                  </a>
+                `
+                  )
+                  .join("")}
+              </div>`
+            : "";
+
+          return `
+            <article class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full accent-bg primary-text mb-1">📅 ${displayDate}</span>
+                  <h4 class="font-bold text-gray-800 text-base sm:text-lg">${escapeHtml(mem.title)}</h4>
+                </div>
+                <button type="button" onclick="deleteMemory('${mem.id}')" class="text-gray-400 hover:text-rose-600 p-1.5 rounded-lg transition text-xs" title="Excluir memória">🗑️</button>
+              </div>
+              ${mem.description ? `<p class="text-sm text-gray-700 mt-2 whitespace-pre-line leading-relaxed">${escapeHtml(mem.description)}</p>` : ""}
+              ${imagesHtml}
+              ${videosHtml}
+              ${audiosHtml}
+              ${filesHtml}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    /* ==========================================================================
+       10. CADERNO DE COLORIR (10 ILUSTRAÇÕES 700x700 EM 5 CATEGORIAS + FLOOD FILL)
+       ========================================================================== */
+    const COLOR_PALETTE = [
+      "#ef4444", "#f97316", "#f59e0b", "#eab308", "#84cc16", "#22c55e", "#10b981",
+      "#06b6d4", "#0ea5e9", "#3b82f6", "#6366f1", "#8b5cf6", "#d946ef", "#ec4899",
+      "#f43f5e", "#fda4af", "#fdba74", "#fde047", "#86efac", "#93c5fd", "#d8b4fe",
+      "#78350f", "#a16207", "#d6d3d1", "#64748b", "#1e293b", "#000000", "#ffffff"
+    ];
+
+    const DRAWING_TEMPLATES = {
+      mandalas: [
+        {
+          name: "Mandala Lótus Clássica",
+          buildSVG: () => {
+            let s = `<rect width="700" height="700" fill="#ffffff"/>`;
+            s += `<circle cx="350" cy="350" r="320" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>`;
+            for (let i = 0; i < 16; i++) {
+              const a = i * 22.5;
+              s += `<g transform="rotate(${a} 350 350)">
+                <path d="M 350 40 C 385 105, 385 165, 350 215 C 315 165, 315 105, 350 40 Z" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                <circle cx="350" cy="125" r="12" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+              </g>`;
+            }
+            s += `<circle cx="350" cy="350" r="160" fill="#ffffff" stroke="#000000" stroke-width="3"/>`;
+            for (let i = 0; i < 12; i++) {
+              const a = i * 30;
+              s += `<g transform="rotate(${a} 350 350)">
+                <path d="M 350 205 C 385 245, 385 280, 350 305 C 315 280, 315 245, 350 205 Z" fill="#ffffff" stroke="#000000" stroke-width="2.8"/>
+              </g>`;
+            }
+            s += `<circle cx="350" cy="350" r="62" fill="#ffffff" stroke="#000000" stroke-width="3"/>`;
+            s += `<circle cx="350" cy="350" r="26" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>`;
+            return `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">${s}</svg>`;
+          }
+        },
+        {
+          name: "Mandala Solar Radial",
+          buildSVG: () => {
+            let s = `<rect width="700" height="700" fill="#ffffff"/>`;
+            s += `<circle cx="350" cy="350" r="320" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>`;
+            for (let i = 0; i < 16; i++) {
+              const a = i * 22.5;
+              s += `<g transform="rotate(${a} 350 350)">
+                <polygon points="350,35 372,110 328,110" fill="#ffffff" stroke="#000000" stroke-width="2.8"/>
+              </g>`;
+            }
+            s += `<circle cx="350" cy="350" r="225" fill="#ffffff" stroke="#000000" stroke-width="3"/>`;
+            for (let i = 0; i < 8; i++) {
+              const a = i * 45;
+              s += `<g transform="rotate(${a} 350 350)">
+                <ellipse cx="350" cy="245" rx="34" ry="82" fill="#ffffff" stroke="#000000" stroke-width="2.8"/>
+              </g>`;
+            }
+            s += `<circle cx="350" cy="350" r="75" fill="#ffffff" stroke="#000000" stroke-width="3"/>`;
+            s += `<circle cx="350" cy="350" r="35" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>`;
+            return `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">${s}</svg>`;
+          }
+        }
+      ],
+      animais: [
+        {
+          name: "Coruja no Galho",
+          buildSVG: () => `
+            <svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
+              <rect width="700" height="700" fill="#ffffff"/>
+              <circle cx="550" cy="120" r="52" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <path d="M 0 555 Q 350 520 700 545 L 700 590 Q 350 565 0 595 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 215 290 C 145 340, 145 465, 210 510 C 235 460, 235 360, 215 290 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 485 290 C 555 340, 555 465, 490 510 C 465 460, 465 360, 485 290 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <ellipse cx="350" cy="390" rx="135" ry="148" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 255 365 Q 285 395 315 365 Q 350 395 385 365 Q 415 395 445 365" fill="none" stroke="#000000" stroke-width="2.6"/>
+              <path d="M 248 415 Q 282 445 315 415 Q 350 445 385 415 Q 418 445 452 415" fill="none" stroke="#000000" stroke-width="2.6"/>
+              <path d="M 218 165 L 195 102 L 268 142 Q 350 122 432 142 L 505 102 L 482 165 C 505 215, 485 285, 350 295 C 215 285, 195 215, 218 165 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <circle cx="292" cy="212" r="46" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <circle cx="292" cy="212" r="20" fill="#000000"/>
+              <circle cx="408" cy="212" r="46" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <circle cx="408" cy="212" r="20" fill="#000000"/>
+              <polygon points="334,238 366,238 350,275" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+            </svg>
+          `
+        },
+        {
+          name: "Borboleta do Jardim",
+          buildSVG: () => `
+            <svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
+              <rect width="700" height="700" fill="#ffffff"/>
+              <path d="M 338 295 C 235 125, 65 115, 75 245 C 85 345, 225 365, 338 345 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 362 295 C 465 125, 635 115, 625 245 C 615 345, 475 365, 362 345 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 320 295 C 245 175, 130 165, 135 240 C 140 305, 235 325, 320 325 Z" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+              <path d="M 380 295 C 455 175, 570 165, 565 240 C 560 305, 465 325, 380 325 Z" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+              <path d="M 338 355 C 215 360, 125 435, 165 510 C 205 575, 315 515, 338 425 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 362 355 C 485 360, 575 435, 535 510 C 495 575, 385 515, 362 425 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <rect x="338" y="235" width="24" height="225" rx="12" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <circle cx="350" cy="222" r="18" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 342 206 Q 305 145 275 155" fill="none" stroke="#000000" stroke-width="3"/>
+              <path d="M 358 206 Q 395 145 425 155" fill="none" stroke="#000000" stroke-width="3"/>
+            </svg>
+          `
+        }
+      ],
+      praia: [
+        {
+          name: "Coqueiro, Ondas e Concha",
+          buildSVG: () => `
+            <svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
+              <rect width="700" height="700" fill="#ffffff"/>
+              <circle cx="545" cy="125" r="52" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <line x1="0" y1="330" x2="700" y2="330" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 0 420 Q 175 395 350 420 T 700 420 L 700 700 L 0 700 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 105 565 Q 130 375 182 230 L 214 238 Q 165 380 152 565 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 196 234 C 125 185, 58 205, 32 255 C 92 235, 142 228, 196 234 Z" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <path d="M 196 234 C 155 148, 82 135, 45 162 C 105 172, 148 195, 196 234 Z" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <path d="M 196 234 C 252 148, 325 148, 362 178 C 302 182, 252 200, 196 234 Z" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <path d="M 196 234 C 275 195, 335 230, 362 278 C 302 255, 252 242, 196 234 Z" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <path d="M 355 595 C 295 555, 305 475, 385 475 C 465 475, 475 555, 415 595 L 425 618 L 345 618 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <polygon points="565,510 582,548 625,552 592,578 602,620 565,598 528,620 538,578 505,552 548,548" fill="#ffffff" stroke="#000000" stroke-width="3.2"/>
+            </svg>
+          `
+        },
+        {
+          name: "Farol e Mar Calmo",
+          buildSVG: () => `
+            <svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
+              <rect width="700" height="700" fill="#ffffff"/>
+              <path d="M 455 385 A 70 70 0 0 1 595 385 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <line x1="0" y1="385" x2="700" y2="385" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 0 500 L 125 480 L 245 495 L 330 700 L 0 700 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <polygon points="145,485 168,215 232,215 255,485" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <line x1="162" y1="280" x2="238" y2="280" stroke="#000000" stroke-width="3"/>
+              <line x1="156" y1="348" x2="244" y2="348" stroke="#000000" stroke-width="3"/>
+              <line x1="150" y1="416" x2="250" y2="416" stroke="#000000" stroke-width="3"/>
+              <rect x="172" y="145" width="56" height="70" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <path d="M 165 145 Q 200 95 235 145 Z" fill="#ffffff" stroke="#000000" stroke-width="3.2"/>
+            </svg>
+          `
+        }
+      ],
+      flores: [
+        {
+          name: "Buquê de Rosas",
+          buildSVG: () => `
+            <svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
+              <rect width="700" height="700" fill="#ffffff"/>
+              <path d="M 275 435 L 335 645 L 365 645 L 425 435 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <rect x="312" y="510" width="76" height="26" rx="8" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <path d="M 215 245 C 135 205, 95 255, 145 305 C 175 330, 215 290, 215 245 Z" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <path d="M 485 245 C 565 205, 605 255, 555 305 C 525 330, 485 290, 485 245 Z" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <circle cx="350" cy="235" r="102" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <circle cx="350" cy="235" r="64" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <circle cx="350" cy="235" r="32" fill="#ffffff" stroke="#000000" stroke-width="2.8"/>
+              <circle cx="245" cy="345" r="76" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <circle cx="245" cy="345" r="42" fill="#ffffff" stroke="#000000" stroke-width="2.8"/>
+              <circle cx="455" cy="345" r="76" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <circle cx="455" cy="345" r="42" fill="#ffffff" stroke="#000000" stroke-width="2.8"/>
+            </svg>
+          `
+        },
+        {
+          name: "Girassóis no Vaso",
+          buildSVG: () => {
+            let petals = "";
+            for (let i = 0; i < 16; i++) {
+              const a = i * 22.5;
+              petals += `<g transform="rotate(${a} 350 245)">
+                <path d="M 350 100 Q 372 148 350 185 Q 328 148 350 100 Z" fill="#ffffff" stroke="#000000" stroke-width="2.8"/>
+              </g>`;
+            }
+            return `
+              <svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
+                <rect width="700" height="700" fill="#ffffff"/>
+                <path d="M 235 485 L 465 485 L 435 655 L 265 655 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+                <rect x="220" y="462" width="260" height="25" rx="10" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+                <rect x="343" y="305" width="14" height="157" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                <path d="M 175 405 L 285 462 L 302 462 L 192 405 Z" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                <path d="M 525 405 L 415 462 L 398 462 L 508 405 Z" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                ${petals}
+                <circle cx="350" cy="245" r="58" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+                <circle cx="175" cy="365" r="38" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                <circle cx="525" cy="365" r="38" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              </svg>
+            `;
+          }
+        }
+      ],
+      paisagens: [
+        {
+          name: "Montanhas, Vale e Rio",
+          buildSVG: () => `
+            <svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
+              <rect width="700" height="700" fill="#ffffff"/>
+              <circle cx="125" cy="105" r="46" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <polygon points="0,380 175,155 355,380" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <polygon points="255,380 455,135 665,380" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 0 380 Q 210 325 420 390 T 700 370 L 700 700 L 0 700 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 380 385 C 315 455, 455 515, 365 700 L 495 700 C 570 515, 420 455, 445 388 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <rect x="95" y="435" width="130" height="105" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <polygon points="80,435 160,360 240,435" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <rect x="145" y="480" width="32" height="60" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+            </svg>
+          `
+        },
+        {
+          name: "Colinas e Pinheiros",
+          buildSVG: () => `
+            <svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
+              <rect width="700" height="700" fill="#ffffff"/>
+              <circle cx="545" cy="120" r="50" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 0 390 Q 190 310 390 400 T 700 365 L 700 700 L 0 700 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <path d="M 0 510 Q 260 440 520 530 T 700 495 L 700 700 L 0 700 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+              <rect x="175" y="545" width="22" height="60" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <polygon points="125,545 186,455 247,545" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <polygon points="136,485 186,400 236,485" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <rect x="495" y="525" width="22" height="60" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <polygon points="445,525 506,435 567,525" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+              <polygon points="456,465 506,380 556,465" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+            </svg>
+          `
+        }
+      ]
+    };
+
+    let activeDrawingCategory = "mandalas";
+    let activeSubmodelIndex = 0;
+    let currentPaintTool = "fill";
+    let currentPaintColor = "#ec4899";
+    let currentBrushSize = 6;
+    let isDrawing = false;
+    let canvasHistory = [];
+
+    function initCanvasSystem() {
+      const paletteEl = document.getElementById("colorPaletteGrid");
+      paletteEl.innerHTML = COLOR_PALETTE.map(
+        (hex) => `
+        <button type="button" onclick="selectPaintColor('${hex}')"
+          class="w-7 h-7 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110"
+          style="background-color: ${hex};" title="${hex}"></button>
+      `
+      ).join("");
+
+      const canvas = document.getElementById("coloringCanvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+      const getCoords = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: Math.floor((clientX - rect.left) * (canvas.width / rect.width)),
+          y: Math.floor((clientY - rect.top) * (canvas.height / rect.height))
+        };
+      };
+
+      const startAction = (e) => {
+        e.preventDefault();
+        const { x, y } = getCoords(e);
+        saveCanvasSnapshot();
+
+        if (currentPaintTool === "fill") {
+          floodFill(canvas, x, y, currentPaintColor);
+        } else {
+          isDrawing = true;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = currentBrushSize;
+          ctx.strokeStyle = currentPaintTool === "eraser" ? "#ffffff" : currentPaintColor;
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+      };
+
+      const moveAction = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const { x, y } = getCoords(e);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      };
+
+      const endAction = () => {
+        if (isDrawing) {
+          isDrawing = false;
+          ctx.closePath();
+        }
+      };
+
+      canvas.onmousedown = startAction;
+      canvas.onmousemove = moveAction;
+      window.addEventListener("mouseup", endAction);
+
+      canvas.ontouchstart = startAction;
+      canvas.ontouchmove = moveAction;
+      canvas.ontouchend = endAction;
+
+      selectDrawingCategory("mandalas");
+    }
+
+    function selectDrawingCategory(cat) {
+      activeDrawingCategory = cat;
+      activeSubmodelIndex = 0;
+
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        if (btn.dataset.cat === cat) {
+          btn.className = "cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold btn-primary shadow-sm";
+        } else {
+          btn.className = "cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/80 text-gray-700 hover:bg-white";
+        }
+      });
+
+      loadTemplate(0);
+    }
+
+    function loadTemplate(index) {
+      activeSubmodelIndex = index;
+      const submodels = DRAWING_TEMPLATES[activeDrawingCategory];
+      const subContainer = document.getElementById("drawingSubmodels");
+      subContainer.innerHTML = submodels
+        .map(
+          (item, idx) => `
+          <button type="button" onclick="loadTemplate(${idx})"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+              idx === activeSubmodelIndex ? "bg-gray-800 text-white shadow-sm" : "bg-white/85 text-gray-700 hover:bg-white"
+            }">
+            ${item.name}
+          </button>
+        `
+        )
+        .join("");
+
+      const template = submodels[index];
+      const svgBlob = new Blob([template.buildSVG()], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.getElementById("coloringCanvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvasHistory = [];
+      };
+      img.src = url;
+    }
+
+    function reloadCurrentTemplate() {
+      loadTemplate(activeSubmodelIndex);
+      showToast("Desenho limpo.", "info");
+    }
+
+    function setPaintTool(tool) {
+      currentPaintTool = tool;
+      const map = {
+        fill: document.getElementById("toolFillBtn"),
+        brush: document.getElementById("toolBrushBtn"),
+        eraser: document.getElementById("toolEraserBtn")
+      };
+      Object.entries(map).forEach(([key, btn]) => {
+        if (key === tool) {
+          btn.className = "py-2.5 px-2 rounded-xl text-xs font-bold btn-primary flex flex-col items-center gap-1 shadow-sm";
+        } else {
+          btn.className = "py-2.5 px-2 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 flex flex-col items-center gap-1";
+        }
+      });
+    }
+
+    function selectPaintColor(hex) {
+      currentPaintColor = hex;
+      document.getElementById("customColorPicker").value = hex;
+      if (currentPaintTool === "eraser") setPaintTool("fill");
+    }
+
+    function updateBrushSize(val) {
+      currentBrushSize = Number(val);
+      document.getElementById("brushSizeLabel").textContent = `${val} px`;
+    }
+
+    function saveCanvasSnapshot() {
+      const canvas = document.getElementById("coloringCanvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (canvasHistory.length > 15) canvasHistory.shift();
+      canvasHistory.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    }
+
+    function undoCanvas() {
+      if (!canvasHistory.length) {
+        showToast("Nada para desfazer.", "info");
+        return;
+      }
+      const canvas = document.getElementById("coloringCanvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.putImageData(canvasHistory.pop(), 0, 0);
+    }
+
+    function floodFill(canvas, startX, startY, fillHex) {
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const width = canvas.width;
+      const height = canvas.height;
+      if (startX < 0 || startX >= width || startY < 0 || startY >= height) return;
+
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const data = imgData.data;
+
+      const fillRgb = hexToRgb(fillHex);
+      const startPos = (startY * width + startX) * 4;
+      const startR = data[startPos];
+      const startG = data[startPos + 1];
+      const startB = data[startPos + 2];
+
+      if (startR < 55 && startG < 55 && startB < 55) return;
+      if (
+        Math.abs(startR - fillRgb.r) < 5 &&
+        Math.abs(startG - fillRgb.g) < 5 &&
+        Math.abs(startB - fillRgb.b) < 5
+      ) {
+        return;
+      }
+
+      const tolerance = 52;
+      const visited = new Uint8Array(width * height);
+      const stack = [[startX, startY]];
+
+      const matchesStart = (pos) => {
+        const r = data[pos];
+        const g = data[pos + 1];
+        const b = data[pos + 2];
+        if (r < 70 && g < 70 && b < 70) return false;
+        return (
+          Math.abs(r - startR) <= tolerance &&
+          Math.abs(g - startG) <= tolerance &&
+          Math.abs(b - startB) <= tolerance
+        );
+      };
+
+      while (stack.length > 0) {
+        const [x, y] = stack.pop();
+        const idx = y * width + x;
+        if (visited[idx]) continue;
+
+        const pos = idx * 4;
+        if (!matchesStart(pos)) continue;
+
+        visited[idx] = 1;
+        data[pos] = fillRgb.r;
+        data[pos + 1] = fillRgb.g;
+        data[pos + 2] = fillRgb.b;
+        data[pos + 3] = 255;
+
+        if (x > 0) stack.push([x - 1, y]);
+        if (x < width - 1) stack.push([x + 1, y]);
+        if (y > 0) stack.push([x, y - 1]);
+        if (y < height - 1) stack.push([x, y + 1]);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    async function saveDrawingToGallery() {
+      const canvas = document.getElementById("coloringCanvas");
+      const imageData = canvas.toDataURL("image/png");
+      const templateName = DRAWING_TEMPLATES[activeDrawingCategory][activeSubmodelIndex].name;
+
+      const item = {
+        id: "art_" + Date.now(),
+        user_email: currentUserEmail || "rapido@diario.local",
+        category: `${activeDrawingCategory.toUpperCase()} • ${templateName}`,
+        image_data: imageData,
+        created_at: new Date().toISOString()
+      };
+
+      await idbPut("drawings", item);
+      await renderSavedDrawings();
+      showToast("Desenho salvo na galeria!", "success");
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("diary_drawings").upsert(item);
+        } catch (err) {}
+      }
+    }
+
+    function downloadDrawingPNG() {
+      const canvas = document.getElementById("coloringCanvas");
+      const link = document.createElement("a");
+      link.download = `desenho-${activeDrawingCategory}-${Date.now()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("PNG baixado!", "success");
+    }
+
+    async function deleteDrawing(id) {
+      await idbDelete("drawings", id);
+      await renderSavedDrawings();
+      showToast("Desenho removido da galeria.", "info");
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("diary_drawings").delete().eq("id", id);
+        } catch (err) {}
+      }
+    }
+
+    async function loadDrawingBackToCanvas(id) {
+      const drawings = await idbGetAll("drawings");
+      const item = drawings.find((d) => d.id === id);
+      if (!item) return;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.getElementById("coloringCanvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        showToast("Desenho carregado no canvas!", "success");
+      };
+      img.src = item.image_data;
+    }
+
+    async function renderSavedDrawings() {
+      const grid = document.getElementById("savedDrawingsGrid");
+      const drawings = (await idbGetAll("drawings")).sort(
+        (a, b) => new Date(b.created_at) - new Date(a.created_at)
+      );
+      document.getElementById("drawingsCountBadge").textContent = `${drawings.length} ${drawings.length === 1 ? "arte" : "artes"}`;
+
+      if (!drawings.length) {
+        grid.innerHTML = `<p class="col-span-full text-center text-xs text-gray-500 py-6">Nenhuma pintura salva ainda. Pinte um desenho acima e clique em "Salvar Galeria".</p>`;
+        return;
+      }
+
+      grid.innerHTML = drawings
+        .map(
+          (art) => `
+          <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-gray-100 flex flex-col">
+            <img src="${art.image_data}" alt="${escapeHtml(art.category)}" class="w-full aspect-square object-cover rounded-xl border border-gray-100 mb-2" />
+            <span class="text-[11px] font-bold text-gray-700 truncate">${escapeHtml(art.category)}</span>
+            <div class="flex items-center justify-between gap-1 mt-2">
+              <button type="button" onclick="loadDrawingBackToCanvas('${art.id}')" class="flex-1 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-[11px] font-semibold text-gray-700">Editar</button>
+              <button type="button" onclick="deleteDrawing('${art.id}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold" title="Excluir">🗑️</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    /* Inicialização da página */
+    window.addEventListener("DOMContentLoaded", async () => {
+      initSupabase();
+      loadSavedLogin();
+      await loadSavedAppearance();
+      initStickersUI();
+      initCheckinsUI();
+    });
+  </script>
+</body>
+</html>

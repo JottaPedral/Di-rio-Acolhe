@@ -670,4 +670,1711 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; paddi
   background: var(--lilac);
   transform: translateY(-1px);
 }
-.sticker-choice .st-emoji { font-size: 20px
+.sticker-choice .st-emoji { font-size: 20px; line-height: 1; }
+
+.sticker-board {
+  position: relative;
+  min-height: 340px;
+  border-radius: 18px;
+  border: 2px dashed var(--line);
+  background: var(--field);
+  overflow: hidden;
+  padding: 16px;
+}
+.placed-sticker {
+  position: absolute;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+  background: var(--paper-solid);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 8px 12px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.placed-sticker:active { cursor: grabbing; }
+.placed-sticker .st-icon { font-size: 26px; line-height: 1; }
+.placed-sticker .st-remove {
+  margin-left: 2px;
+  background: rgba(0, 0, 0, 0.06);
+  border: 0;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.placed-sticker .st-remove:hover { background: #f4d2d2; color: #9e2a2b; }
+
+.screen { animation: show 0.25s ease; }
+@keyframes show {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.auth-card {
+  width: min(100%, 500px);
+  overflow: hidden;
+  background: var(--paper);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+}
+.auth-banner {
+  padding: 18px 28px;
+  background: var(--cover-bg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.auth-body { padding: 30px 36px 36px; }
+.auth-body h1 { font: normal 34px/1.15 Georgia, serif; margin: 10px 0 12px; }
+.auth-body > p { color: var(--muted); margin: 0 0 14px; }
+.auth-body .btn { width: 100%; }
+.login-mood-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.login-mood-btn {
+  border: 1px solid var(--line);
+  background: var(--field);
+  border-radius: 99px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.login-mood-btn.active {
+  background: var(--lilac);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.signout { margin-top: 8px; }
+
+@media (max-width: 820px) {
+  .layout { display: block; }
+  .side {
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    gap: 14px;
+  }
+  .nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .nav button { font-size: 13px; padding: 8px 11px; min-height: 38px; }
+  .side-whisper { display: none; }
+  main { padding: 24px 16px 60px; }
+  .cover-banner { height: 135px; padding: 14px 18px; }
+  .hero-body { padding: 24px 22px 28px; }
+  .cards { grid-template-columns: 1fr; gap: 12px; }
+  .card { min-height: 0; padding: 20px; }
+  .panel { padding: 22px; }
+  .energy { gap: 5px; }
+  .auth-body { padding: 24px 22px 28px; }
+}
+</style>
+</head>
+<body>
+
+<section id="loginScreen" class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-banner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">☀️</span>
+        <span>Um espaço seu<small>diário de acolhimento & vida</small></span>
+      </div>
+      <span class="cover-badge">🌻 Respiro & Alegria</span>
+    </div>
+
+    <div class="auth-body">
+      <div class="eyebrow">Um lugar seguro e cheio de luz</div>
+      <h1>Entre no seu diário</h1>
+      <p>Aqui não há pressa, julgamento ou cobrança. Escolha um clima de cores se quiser e entre na sua conta.</p>
+
+      <div class="field" style="margin:14px 0 18px">
+        <span class="label" style="font-size:13px;margin-bottom:6px">Clima da tela (personalizável)</span>
+        <div class="login-mood-bar" id="loginMoodBar">
+          <button type="button" class="login-mood-btn active" data-login-theme="alegre">☀️ Solar & Alegre</button>
+          <button type="button" class="login-mood-btn" data-login-theme="praia">🌊 Praia & Brisa</button>
+          <button type="button" class="login-mood-btn" data-login-theme="padrao">✽ Lavanda</button>
+          <button type="button" class="login-mood-btn" data-login-theme="salvia">🌿 Sálvia</button>
+        </div>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field" style="margin:14px 0">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field" style="margin:14px 0 20px">
+          <label for="password">Senha</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn" id="loginBtn">Entrar no meu espaço →</button>
+        <p id="loginNotice" role="alert" class="notice"></p>
+      </form>
+
+      <div class="note privacy">
+        <strong>Ambiente de teste</strong>
+        Não escreva relatos reais ou dados sensíveis até que a segurança e a privacidade sejam verificadas.
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="layout" id="app" hidden>
+  <aside class="side">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✽</span>
+      <span>Um espaço seu<small>diário de acolhimento</small></span>
+    </div>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <button type="button" data-go="inicio" aria-current="page">✽ Início</button>
+      <button type="button" data-go="diario">✎ Meu diário</button>
+      <button type="button" data-go="pintar">❀ Desejos & Pintura</button>
+      <button type="button" data-go="figurinhas">✦ Figurinhas</button>
+      <button type="button" data-go="historico">▤ Registros</button>
+      <button type="button" data-go="apoio">♡ Apoio</button>
+      <button type="button" data-go="aparencia">☼ Capa e fundo</button>
+      <button type="button" data-go="privacidade">◈ Privacidade</button>
+    </nav>
+
+    <div class="side-whisper">
+      <strong>Lembrete gentil</strong>
+      Você não precisa dar conta de tudo hoje. Falar em voz alta, colorir um desenho ou colar uma figurinha já basta.
+    </div>
+
+    <button class="btn secondary signout" id="signOut">Sair da conta</button>
+  </aside>
+
+  <main>
+    <div class="top">
+      <span>UM REFÚGIO NO SEU RITMO</span>
+      <span class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="saveStatus" role="status">Aguardando sincronização</span>
+      </span>
+    </div>
+
+    <section id="inicio" class="screen" hidden>
+      <div class="journal-cover">
+        <div class="cover-banner" id="coverBanner">
+          <span class="cover-badge" id="coverTagDisplay">Meu refúgio diário</span>
+          <button type="button" class="cover-edit-btn" data-go="aparencia">✎ Personalizar capa e fundo</button>
+        </div>
+        <div class="hero-body">
+          <div class="eyebrow">Acolhimento sem pressa</div>
+          <h1 id="coverTitleDisplay">Este espaço é seu.</h1>
+          <p>Um lugar cheio de vida, cores e respiro para soltar o peso do dia, colorir desejos, falar por voz e existir no seu tempo.</p>
+          <blockquote class="sanctuary-quote" id="coverQuoteDisplay">
+            “Você não precisa ter as palavras certas. Só precisa de um lugar onde possa ser quem é hoje.”
+          </blockquote>
+          <div class="actions">
+            <button class="btn" data-go="diario">Começar meu check-in →</button>
+            <button class="btn secondary" data-go="pintar">❀ Pintar desejos</button>
+            <button class="btn secondary" data-go="figurinhas">✦ Colar figurinhas</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Por onde quer começar?</h2>
+        <span class="hint">Escolha o que fizer sentido agora</span>
+      </div>
+
+      <div class="cards">
+        <button class="card" data-go="diario">
+          <span class="card-icon" aria-hidden="true">✎</span>
+          <strong>Fazer meu check-in</strong>
+          <p>Escreva ou fale por voz sobre o que você sente hoje.</p>
+        </button>
+        <button class="card" data-go="pintar">
+          <span class="card-icon" aria-hidden="true">❀</span>
+          <strong>Desejos & Pintura</strong>
+          <p>Mandalas, animais, praia, flores e paisagens cheias de cor.</p>
+        </button>
+        <button class="card" data-go="figurinhas">
+          <span class="card-icon" aria-hidden="true">✦</span>
+          <strong>Figurinhas e decalques</strong>
+          <p>Monte sua página com adesivos e mensagens gentis.</p>
+        </button>
+      </div>
+
+      <div class="note">
+        <strong>Aqui não há nota nem avaliação.</strong>
+        Pular perguntas, deixar campos em branco ou fechar a página e voltar outro dia também faz parte do cuidado.
+      </div>
+
+      <div class="note privacy">
+        <strong>Sobre suas respostas</strong>
+        Seus registros são salvos na sua conta. Nesta fase de testes, utilize apenas dados fictícios. <a href="#privacidade" data-go="privacidade">Saiba mais</a>
+      </div>
+    </section>
+
+    <section id="diario" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Um dia de cada vez</div>
+        <h1>Como você está hoje?</h1>
+        <p>Responda apenas ao que fizer sentido. O que ficar em branco também é respeitado.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Seu check-in</h2>
+        <p class="desc">Comece por aqui ou vá direto ao espaço livre.</p>
+
+        <div class="field">
+          <label for="date">Data do registro</label>
+          <input id="date" type="date">
+        </div>
+
+        <div class="field">
+          <span class="label" id="energy-label">Como está seu nível de energia agora?<span class="sub">Escolha um número, se quiser.</span></span>
+          <div class="energy" role="radiogroup" aria-labelledby="energy-label">
+            <label><input type="radio" name="energy" value="0"><span>0</span></label>
+            <label><input type="radio" name="energy" value="1"><span>1</span></label>
+            <label><input type="radio" name="energy" value="2"><span>2</span></label>
+            <label><input type="radio" name="energy" value="3"><span>3</span></label>
+            <label><input type="radio" name="energy" value="4"><span>4</span></label>
+            <label><input type="radio" name="energy" value="5"><span>5</span></label>
+          </div>
+          <div class="energy-ends">
+            <span>0 · No limite</span>
+            <span>5 · Com energia</span>
+          </div>
+          <button type="button" class="btn secondary" id="clearEnergy" style="margin-top:12px">Limpar escolha</button>
+        </div>
+
+        <div class="field">
+          <label for="weight">O que está pesando mais por dentro hoje?<span class="sub">Tristeza, cansaço, ansiedade ou nada específico.</span></label>
+          <textarea id="weight" placeholder="Se quiser, solte aqui..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="body">O que meu corpo está pedindo hoje?</label>
+          <textarea id="body" placeholder="Sono, água, silêncio, um abraço, pausa..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="pressure">Existe alguma cobrança que eu possa colocar em pausa hoje?</label>
+          <textarea id="pressure"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="smallThing">Uma coisa mínima que não piorou meu dia</label>
+          <textarea id="smallThing"></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Desabafo e respiro</h2>
+        <p class="desc">Escreva livremente ou fale por voz. Não precisa fazer sentido para ninguém.</p>
+
+        <div class="field">
+          <label for="free">Espaço livre (texto ou voz)</label>
+          <textarea class="long" id="free" placeholder="Este espaço é todo seu — você pode digitar ou tocar em Falar por voz..."></textarea>
+          <div class="voice-bar">
+            <button type="button" class="btn secondary" id="dictateBtn">🎙️ Falar por voz (texto)</button>
+            <button type="button" class="btn secondary" id="recordAudioBtn">⏺️ Gravar áudio</button>
+            <span class="voice-status" id="voiceStatus">Toque para ditar ou gravar um áudio rápido.</span>
+          </div>
+          <audio id="audioPlayer" class="audio-preview" controls hidden></audio>
+        </div>
+
+        <div class="field">
+          <label for="word">Se hoje fosse uma palavra, qual seria?</label>
+          <input type="text" id="word">
+        </div>
+
+        <div class="field">
+          <label for="advice">Um conselho gentil para mim amanhã</label>
+          <textarea id="advice"></textarea>
+        </div>
+
+        <details>
+          <summary>Preciso de uma pergunta gentil para começar</summary>
+          <div class="question"><strong>Alívio</strong><p>O que estou fingindo que está tudo bem, mas está me cansando por dentro?</p></div>
+          <div class="question"><strong>Pensamentos</strong><p>O pensamento mais alto sobre mim é um fato ou uma crítica dura demais?</p></div>
+          <div class="question"><strong>Companhia</strong><p>Quando me senti só e do que precisava naquele instante?</p></div>
+          <div class="question"><strong>Pequeno passo</strong><p>Há algo que eu possa dividir em um passo de apenas dois minutos?</p></div>
+          <div class="question"><strong>Limites</strong><p>A que ou a quem gostaria de dizer “hoje não consigo” sem culpa?</p></div>
+          <div class="question"><strong>Segurança</strong><p>Que lugar, objeto, música ou lembrança me traz um pouco de paz?</p></div>
+          <div class="question"><strong>Amanhã</strong><p>Qual é a menor coisa possível que posso esperar para amanhã?</p></div>
+        </details>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="saveEntry">Salvar registro</button>
+        <button type="button" class="btn secondary" data-go="historico">Ver meus registros</button>
+      </div>
+      <p class="notice" id="entryNotice" role="status"></p>
+    </section>
+
+    <section id="pintar" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Desejos, alegria e vida</div>
+        <h1>Pintar desejos</h1>
+        <p>Escolha mandalas, animais, praia, flores ou paisagens e solte as cores que trazem leveza.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Escolha o estilo e o desenho</h2>
+        <p class="desc">Troque entre mandalas, animais, praia, flores e paisagens quando quiser.</p>
+
+        <div class="style-tabs" id="styleFilter">
+          <button type="button" class="btn secondary active-tool" data-style="mandala">❀ Mandalas</button>
+          <button type="button" class="btn secondary" data-style="animal">🐾 Animais</button>
+          <button type="button" class="btn secondary" data-style="praia">🌊 Praia</button>
+          <button type="button" class="btn secondary" data-style="flor">🌸 Flores</button>
+          <button type="button" class="btn secondary" data-style="paisagem">🌄 Paisagens</button>
+        </div>
+
+        <div class="art-toolbar" id="artSelector"></div>
+
+        <h2 style="margin-top:20px">Ferramentas e cores alegres</h2>
+        <div class="art-toolbar">
+          <button type="button" class="btn secondary active-tool" id="toolBrush">✎ Pincel</button>
+          <button type="button" class="btn secondary" id="toolFill">◈ Preencher</button>
+          <button type="button" class="btn secondary" id="toolEraser">◻ Borracha</button>
+          <button type="button" class="btn secondary" id="toolUndo">↶ Desfazer</button>
+          <button type="button" class="btn secondary" id="toolReset">↺ Limpar desenho</button>
+        </div>
+
+        <div class="color-palette" id="artPalette" aria-label="Paleta de cores alegres para pintar"></div>
+
+        <div class="art-stage">
+          <canvas id="artCanvas" width="520" height="520"></canvas>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="saveArt">Salvar desenho no diário</button>
+        </div>
+        <p class="notice" id="artNotice" role="status"></p>
+      </div>
+    </section>
+
+    <section id="figurinhas" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Decore do seu jeito</div>
+        <h1>Figurinhas e decalques</h1>
+        <p>Toque em uma figurinha para colar na página e arraste para o lugar que você quiser.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Escolha figurinhas e mensagens</h2>
+        <p class="desc">Cada toque adiciona um decalque na página. Arraste para mover ou toque no ✕ para tirar.</p>
+
+        <div class="sticker-picker" id="stickerPicker"></div>
+
+        <div class="sticker-board" id="stickerBoard" aria-label="Página de figurinhas"></div>
+
+        <div class="actions" style="margin-top:16px">
+          <button type="button" class="btn" id="saveStickers">Salvar figurinhas</button>
+          <button type="button" class="btn secondary" id="clearStickers">Limpar figurinhas</button>
+        </div>
+        <p class="notice" id="stickerNotice" role="status"></p>
+      </div>
+    </section>
+
+    <section id="historico" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Suas páginas</div>
+        <h1>Meus registros</h1>
+        <p>Um espaço para revisitar seus dias com gentileza.</p>
+      </div>
+      <div class="panel" id="historyList"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="newToday">Escrever hoje</button>
+      </div>
+    </section>
+
+    <section id="apoio" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Para os dias difíceis</div>
+        <h1>Meu mapa de apoio</h1>
+        <p>Deixe por perto o que costuma aliviar um pouco o peso e quem pode estar com você.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Pequenas pausas que ajudam</h2>
+        <p class="desc">Marque o que funciona para você. Pode mudar sempre que quiser.</p>
+        <div class="checks" id="checks">
+          <label><input type="checkbox" value="musica"> Ouvir uma música ou som ambiente</label>
+          <label><input type="checkbox" value="banho"> Tomar um banho morno ou lavar o rosto</label>
+          <label><input type="checkbox" value="descanso"> Deitar ou descansar por alguns minutos</label>
+          <label><input type="checkbox" value="ar"> Ir até a janela ou respirar ar fresco</label>
+          <label><input type="checkbox" value="video"> Assistir a algo leve que eu já conheço</label>
+          <label><input type="checkbox" value="rabisco"> Rabiscar, apertar um travesseiro ou abraçar um animal</label>
+        </div>
+        <div class="field">
+          <label for="other">Outra coisa que me traz conforto</label>
+          <textarea id="other"></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Pessoas e canais seguros</h2>
+        <p class="desc">Durante o teste, use apenas nomes e contatos fictícios.</p>
+        <div class="field">
+          <label for="person1">Pessoa de confiança e contato</label>
+          <input type="text" id="person1">
+        </div>
+        <div class="field">
+          <label for="person2">Outra pessoa ou profissional e contato</label>
+          <input type="text" id="person2">
+        </div>
+        <div class="field">
+          <label for="helpPhrase">Como posso pedir ajuda sem precisar explicar tudo agora?</label>
+          <textarea id="helpPhrase" placeholder="Ex.: Hoje não estou bem, só preciso de companhia silenciosa."></textarea>
+        </div>
+        <button type="button" class="btn" id="saveSupport">Salvar meu mapa</button>
+        <p class="notice" id="supportNotice" role="status"></p>
+      </div>
+
+      <div class="note">
+        <strong>Você não precisa enfrentar tudo sozinho(a).</strong>
+        Este diário não substitui ajuda profissional. No Brasil, o CVV oferece apoio emocional gratuito pelo <a href="tel:188">188</a> e em <a href="https://cvv.org.br/" target="_blank" rel="noopener noreferrer">cvv.org.br</a>. Em emergência médica, ligue para o <a href="tel:192">SAMU 192</a>.
+      </div>
+    </section>
+
+    <section id="aparencia" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Deixe o espaço com a sua cara</div>
+        <h1>Capa e plano de fundo</h1>
+        <p>Escolha cores alegres, brisa de praia ou tons calmos e imagens que tragam vida e abrigo.</p>
+      </div>
+
+      <div class="panel">
+        <h2>1. Plano de fundo da página</h2>
+        <p class="desc">Escolha uma atmosfera de cor ou envie uma imagem sua para o fundo.</p>
+
+        <div class="swatch-grid" id="bgSwatches">
+          <button type="button" class="swatch active" data-bg-theme="alegre">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#ffd166,#ff9f7d,#8ce9c8)"></div>
+            <span>Solar & Alegre</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="praia">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#bae6fd,#fde68a,#a7f3d0)"></div>
+            <span>Praia & Brisa</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="padrao">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#f8f5f3,#eadcf0)"></div>
+            <span>Lavanda Sereno</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="pessego">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#fbf6f2,#f7d9c9)"></div>
+            <span>Pêssego Quente</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="salvia">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#f3f7f4,#cde0d3)"></div>
+            <span>Verde Sálvia</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="areia">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#f7f4ee,#e6dccb)"></div>
+            <span>Areia Aconchego</span>
+          </button>
+          <button type="button" class="swatch" data-bg-theme="noite">
+            <div class="swatch-preview" style="background:linear-gradient(135deg,#1b181e,#3b2b42)"></div>
+            <span>Noite Estrelada</span>
+          </button>
+        </div>
+
+        <div class="field" style="margin-top:20px">
+          <div class="actions">
+            <label class="file-btn">
+              <span>+ Enviar imagem de fundo</span>
+              <input type="file" id="bgUpload" accept="image/*">
+            </label>
+            <button type="button" class="btn secondary" id="clearBgImg">Remover imagem de fundo</button>
+          </div>
+          <span class="sub">Dica: paisagens, flores ou animais deixam a leitura ainda mais acolhedora.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>2. Capa do seu diário</h2>
+        <p class="desc">Personalize a capa que aparece no topo da tela inicial.</p>
+
+        <div class="swatch-grid" id="coverSwatches">
+          <button type="button" class="swatch active" data-cover-preset="amanhecer">
+            <div class="swatch-preview" style="background:linear-gradient(125deg,#efe1f3,#f6e7ec,#fbeee6)"></div>
+            <span>Amanhecer Gentil</span>
+          </button>
+          <button type="button" class="swatch" data-cover-preset="brisa">
+            <div class="swatch-preview" style="background:linear-gradient(125deg,#dcebe3,#e9f2ec,#f6f4ea)"></div>
+            <span>Brisa no Jardim</span>
+          </button>
+          <button type="button" class="swatch" data-cover-preset="entardecer">
+            <div class="swatch-preview" style="background:linear-gradient(125deg,#f7dfd4,#f4d6df,#e7d8ee)"></div>
+            <span>Abraço de Fim de Tarde</span>
+          </button>
+          <button type="button" class="swatch" data-cover-preset="ceu">
+            <div class="swatch-preview" style="background:linear-gradient(125deg,#dce6f2,#e8e3f5,#f5eaf0)"></div>
+            <span>Céu Silencioso</span>
+          </button>
+        </div>
+
+        <div class="field" style="margin-top:20px">
+          <div class="actions">
+            <label class="file-btn">
+              <span>+ Enviar foto para a capa</span>
+              <input type="file" id="coverUpload" accept="image/*">
+            </label>
+            <button type="button" class="btn secondary" id="clearCoverImg">Usar capa ilustrada</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="customCoverTitle">Título da capa</label>
+          <input type="text" id="customCoverTitle" placeholder="Ex.: Este espaço é seu.">
+        </div>
+
+        <div class="field">
+          <label for="customCoverQuote">Frase de acolhimento na capa</label>
+          <textarea id="customCoverQuote" placeholder="Ex.: Você não precisa ter as palavras certas..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="saveAppearance">Salvar personalização</button>
+          <button type="button" class="btn secondary" data-go="inicio">Ver no início</button>
+        </div>
+        <p class="notice" id="appearanceNotice" role="status"></p>
+      </div>
+    </section>
+
+    <section id="privacidade" class="screen" hidden>
+      <div class="page-head">
+        <div class="eyebrow">Ambiente de teste</div>
+        <h1>Sobre seus dados</h1>
+        <p>Este diário está em desenvolvimento e ainda precisa de revisão de segurança.</p>
+      </div>
+      <div class="panel">
+        <h2>Como funciona</h2>
+        <p>Os registros, desenhos, figurinhas e preferências visuais são enviados ao Supabase e vinculados à sua conta.</p>
+        <p>Este é um protótipo para teste técnico: use somente dados fictícios.</p>
+        <div class="actions">
+          <button type="button" class="btn secondary" id="export">Baixar cópia dos meus dados</button>
+        </div>
+        <p class="small">A cópia é um arquivo sem criptografia. Guarde-a em local seguro.</p>
+        <p class="notice" id="backupNotice" role="status"></p>
+      </div>
+      <div class="panel">
+        <h2>Apagar registros</h2>
+        <p>Isso apaga o conteúdo do diário associado à conta, mas não exclui a conta.</p>
+        <button type="button" class="btn danger" id="deleteAll">Apagar meus registros</button>
+        <p class="notice" id="deleteNotice" role="status"></p>
+      </div>
+    </section>
+
+    <div class="footer">Feito para acolher, não para avaliar. · Um espaço seu</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const BASE = 'https://pjusbagyxvtstrxcpvmb.supabase.co';
+  const KEY = 'sb_publishable_JtZzZ6KFVUFLM_8vPZvP7A_BKBzLuoK';
+  const $ = id => document.getElementById(id);
+  const fields = ['weight', 'body', 'pressure', 'smallThing', 'free', 'word', 'advice'];
+  const sf = ['other', 'person1', 'person2', 'helpPhrase'];
+
+  const COVER_PRESETS = {
+    amanhecer: 'linear-gradient(125deg, #efe1f3 0%, #f6e7ec 52%, #fbeee6 100%)',
+    brisa: 'linear-gradient(125deg, #dcebe3 0%, #e9f2ec 52%, #f6f4ea 100%)',
+    entardecer: 'linear-gradient(125deg, #f7dfd4 0%, #f4d6df 52%, #e7d8ee 100%)',
+    ceu: 'linear-gradient(125deg, #dce6f2 0%, #e8e3f5 52%, #f5eaf0 100%)'
+  };
+
+  const PALETTE = [
+    '#ff595e', '#ff924c', '#ffca3a', '#8ac926',
+    '#1982c4', '#6a4c93', '#ff70a6', '#ff9770',
+    '#ffd670', '#e9ff70', '#70d6ff', '#b892ff',
+    '#43aa8b', '#f9844a', '#f94144', '#577590'
+  ];
+
+  const ART_DESIGNS = {
+    mandala: [
+      { id: 'm1', label: 'Mandala Flor Solar', petals: 12 },
+      { id: 'm2', label: 'Mandala Estrela', petals: 8 }
+    ],
+    animal: [
+      { id: 'a1', label: 'Cãozinho Feliz' },
+      { id: 'a2', label: 'Passarinho no Ramo' }
+    ],
+    praia: [
+      { id: 'b1', label: 'Sol, Ondas e Guarda-Sol' },
+      { id: 'b2', label: 'Concha e Mar Calmo' }
+    ],
+    flor: [
+      { id: 'f1', label: 'Flor do Sol com Folhas' },
+      { id: 'f2', label: 'Três Flores no Jardim' }
+    ],
+    paisagem: [
+      { id: 'p1', label: 'Sol, Flores e Colinas' },
+      { id: 'p2', label: 'Arco-íris e Nuvens' }
+    ]
+  };
+
+  const STICKERS_CATALOG = [
+    { id: 'sol', icon: '☀️', label: 'Alegria' },
+    { id: 'flor', icon: '🌸', label: 'Florescer' },
+    { id: 'praia', icon: '🏖️', label: 'Brisa do mar' },
+    { id: 'cafe', icon: '☕', label: 'Pausa quente' },
+    { id: 'passaro', icon: '🐦', label: 'Leveza' },
+    { id: 'arco', icon: '🌈', label: 'Esperança' },
+    { id: 'coracao', icon: '💛', label: 'Carinho' },
+    { id: 'respiro', icon: '🌬️', label: 'Respiro' },
+    { id: 'umdia', icon: '🌿', label: 'Um dia de cada vez' },
+    { id: 'paz', icon: '🕊️', label: 'Paz' },
+    { id: 'gentileza', icon: '✨', label: 'Gentileza' },
+    { id: 'tudobem', icon: '🌻', label: 'Tudo bem' }
+  ];
+
+  let data = { entries: {}, support: {}, prefs: { bgTheme: 'alegre' }, mandalaImage: '', stickers: [] };
+  let token = null, uid = null, expires = 0, timer = null, dirty = false, writePromise = null;
+  let voiceInitialized = false;
+
+  document.documentElement.setAttribute('data-theme', 'alegre');
+  document.querySelectorAll('#loginMoodBar .login-mood-btn').forEach(btn => {
+    btn.onclick = () => {
+      const th = btn.dataset.loginTheme;
+      document.documentElement.setAttribute('data-theme', th);
+      data.prefs.bgTheme = th;
+      document.querySelectorAll('#loginMoodBar .login-mood-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+  });
+
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  function status(msg) { if ($('saveStatus')) $('saveStatus').textContent = msg; }
+
+  async function api(path, opts = {}) {
+    if (!token || Date.now() > expires - 10000) {
+      throw Error('Sessão expirada. Copie qualquer texto não salvo e entre novamente.');
+    }
+    let h = {
+      'apikey': KEY,
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      ...(opts.headers || {})
+    };
+    let r = await fetch(BASE + path, { ...opts, headers: h, cache: 'no-store' });
+    if (!r.ok) {
+      let errText = '';
+      try { const j = await r.json(); errText = j.message || j.error_description || ''; } catch {}
+      throw Error(errText || 'Não foi possível acessar o servidor. Confira a conexão e tente novamente.');
+    }
+    return r;
+  }
+
+  function compressImage(file, maxW = 1400, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function applyPreferences() {
+    const p = data.prefs || {};
+    const theme = p.bgTheme || 'alegre';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.setProperty('--bg-image', p.bgImage ? `url("${p.bgImage}")` : 'none');
+
+    const coverPreset = COVER_PRESETS[p.coverPreset] || COVER_PRESETS.amanhecer;
+    document.documentElement.style.setProperty('--cover-bg', coverPreset);
+    document.documentElement.style.setProperty('--cover-image', p.coverImage ? `url("${p.coverImage}")` : 'none');
+
+    const title = (p.coverTitle && p.coverTitle.trim()) ? p.coverTitle.trim() : 'Este espaço é seu.';
+    const quote = (p.coverQuote && p.coverQuote.trim())
+      ? `“${p.coverQuote.trim().replace(/^["“]|["”]$/g, '')}”`
+      : '“Você não precisa ter as palavras certas. Só precisa de um lugar onde possa ser quem é hoje.”';
+
+    if ($('coverTitleDisplay')) $('coverTitleDisplay').textContent = title;
+    if ($('coverQuoteDisplay')) $('coverQuoteDisplay').textContent = quote;
+
+    if ($('customCoverTitle')) $('customCoverTitle').value = p.coverTitle || '';
+    if ($('customCoverQuote')) $('customCoverQuote').value = p.coverQuote || '';
+
+    document.querySelectorAll('#bgSwatches .swatch').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.bgTheme === theme && !p.bgImage);
+    });
+    document.querySelectorAll('#coverSwatches .swatch').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.coverPreset === (p.coverPreset || 'amanhecer') && !p.coverImage);
+    });
+  }
+
+  function setupVoiceFeatures() {
+    if (voiceInitialized) return;
+    voiceInitialized = true;
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = $('dictateBtn');
+    const st = $('voiceStatus');
+
+    if (SpeechRec && btn) {
+      try {
+        let recognition = new SpeechRec();
+        recognition.lang = 'pt-BR';
+        recognition.interimResults = true;
+        recognition.continuous = true;
+        let isDictating = false;
+        let baseText = '';
+
+        recognition.onstart = () => {
+          isDictating = true;
+          baseText = $('free').value;
+          btn.classList.add('recording');
+          btn.textContent = '⏹️ Parar ditado';
+          st.textContent = 'Ouvindo você... fale com calma.';
+        };
+
+        recognition.onresult = event => {
+          let transcript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          const sep = baseText && !/\s$/.test(baseText) ? ' ' : '';
+          $('free').value = baseText + sep + transcript.trim();
+          copyForm();
+          changed();
+        };
+
+        recognition.onerror = () => {
+          st.textContent = 'Não foi possível captar a voz agora. Verifique a permissão do microfone.';
+        };
+
+        recognition.onend = () => {
+          isDictating = false;
+          btn.classList.remove('recording');
+          btn.textContent = '🎙️ Falar por voz (texto)';
+          st.textContent = 'Ditado encerrado.';
+        };
+
+        btn.onclick = () => {
+          if (isDictating) recognition.stop();
+          else {
+            try { recognition.start(); } catch { st.textContent = 'Microfone já em uso.'; }
+          }
+        };
+      } catch {
+        btn.disabled = true;
+      }
+    } else if (btn) {
+      btn.disabled = true;
+    }
+
+    const recBtn = $('recordAudioBtn');
+    const player = $('audioPlayer');
+    if (recBtn && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let isRecordingAudio = false;
+
+      recBtn.onclick = async () => {
+        if (isRecordingAudio && mediaRecorder) {
+          mediaRecorder.stop();
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            isRecordingAudio = false;
+            recBtn.classList.remove('recording');
+            recBtn.textContent = '⏺️ Gravar áudio';
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            player.src = URL.createObjectURL(blob);
+            player.hidden = false;
+            st.textContent = 'Áudio gravado para ouvir agora.';
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorder.start();
+          isRecordingAudio = true;
+          recBtn.classList.add('recording');
+          recBtn.textContent = '⏹️ Parar áudio';
+          st.textContent = 'Gravando sua voz...';
+        } catch {
+          st.textContent = 'Permissão de microfone negada ou indisponível.';
+        }
+      };
+    } else if (recBtn) {
+      recBtn.disabled = true;
+    }
+  }
+
+  const canvas = $('artCanvas');
+  const ctx = canvas ? canvas.getContext('2d', { willReadFrequently: true }) : null;
+  let activeStyle = 'mandala';
+  let activeDesignId = 'm1';
+  let activeColor = PALETTE[0];
+  let activeTool = 'brush';
+  let undoStack = [];
+  let drawing = false;
+
+  function buildPalette() {
+    const box = $('artPalette');
+    if (!box) return;
+    box.textContent = '';
+    PALETTE.forEach((hex, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'color-dot' + (idx === 0 ? ' active' : '');
+      btn.style.backgroundColor = hex;
+      btn.setAttribute('aria-label', `Cor ${hex}`);
+      btn.onclick = () => {
+        activeColor = hex;
+        if (activeTool === 'eraser') setTool('brush');
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+        btn.classList.add('active');
+      };
+      box.append(btn);
+    });
+  }
+
+  function renderDesignButtons() {
+    const box = $('artSelector');
+    if (!box) return;
+    box.textContent = '';
+    const list = ART_DESIGNS[activeStyle] || ART_DESIGNS.mandala;
+    list.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn secondary' + (item.id === activeDesignId ? ' active-tool' : '');
+      btn.textContent = item.label;
+      btn.onclick = () => {
+        activeDesignId = item.id;
+        renderDesignButtons();
+        pushUndo();
+        drawDesign(activeDesignId);
+        if (canvas) data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
+        changed();
+      };
+      box.append(btn);
+    });
+  }
+
+  function setTool(tool) {
+    activeTool = tool;
+    if ($('toolBrush')) $('toolBrush').classList.toggle('active-tool', tool === 'brush');
+    if ($('toolFill')) $('toolFill').classList.toggle('active-tool', tool === 'fill');
+    if ($('toolEraser')) $('toolEraser').classList.toggle('active-tool', tool === 'eraser');
+  }
+
+  function drawMandalaArt(petals) {
+    if (!ctx || !canvas) return;
+    const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+    [40, 96, 154, 214, 244].forEach(r => {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    });
+    for (let i = 0; i < petals; i++) {
+      const ang = (i * Math.PI * 2) / petals;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      ctx.beginPath(); ctx.moveTo(40, 0); ctx.lineTo(244, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(40, 0); ctx.quadraticCurveTo(72, -28, 96, 0); ctx.quadraticCurveTo(72, 28, 40, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(96, 0); ctx.quadraticCurveTo(128, -40, 154, 0); ctx.quadraticCurveTo(128, 40, 96, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(154, 0); ctx.quadraticCurveTo(188, -44, 214, 0); ctx.quadraticCurveTo(188, 44, 154, 0); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  function drawAnimalArt(id) {
+    if (!ctx) return;
+    if (id === 'a1') {
+      ctx.beginPath(); ctx.arc(260, 285, 115, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(145, 250, 38, 76, 0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(375, 250, 38, 76, -0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(220, 265, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(300, 265, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(260, 315, 44, 30, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(260, 305, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(242, 326, 18, 0.1, Math.PI - 0.1); ctx.stroke();
+      ctx.beginPath(); ctx.arc(278, 326, 18, 0.1, Math.PI - 0.1); ctx.stroke();
+      ctx.beginPath(); ctx.arc(95, 95, 34, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(250, 250, 86, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(325, 195, 52, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(375, 192); ctx.lineTo(415, 206); ctx.lineTo(375, 220); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(342, 184, 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(242, 255, 48, 26, -0.3, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(60, 370); ctx.quadraticCurveTo(260, 330, 460, 380); ctx.stroke();
+    }
+  }
+
+  function drawBeachArt(id) {
+    if (!ctx) return;
+    if (id === 'b1') {
+      ctx.beginPath(); ctx.arc(415, 105, 46, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 355); ctx.quadraticCurveTo(260, 330, 520, 355); ctx.lineTo(520, 520); ctx.lineTo(0, 520); ctx.closePath(); ctx.stroke();
+      [250, 295].forEach(wy => {
+        ctx.beginPath(); ctx.arc(140, wy, 36, Math.PI, 0); ctx.stroke();
+        ctx.beginPath(); ctx.arc(260, wy, 36, Math.PI, 0); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.moveTo(150, 425); ctx.lineTo(150, 270); ctx.stroke();
+      ctx.beginPath(); ctx.arc(150, 270, 82, Math.PI, 0); ctx.closePath(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(260, 340, 145, Math.PI, 0); ctx.closePath(); ctx.stroke();
+      for (let k = -2; k <= 2; k++) {
+        ctx.beginPath(); ctx.moveTo(260, 340); ctx.lineTo(260 + k * 52, 198); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(105, 125, 28, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(415, 135, 22, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  function drawFlowerArt(id) {
+    if (!ctx) return;
+    if (id === 'f1') {
+      const cx = 260, cy = 225;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI * 2) / 8;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+        ctx.beginPath(); ctx.ellipse(68, 0, 42, 22, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 259); ctx.lineTo(cx, 480); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(205, 375, 48, 22, -0.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(315, 375, 48, 22, 0.4, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      [130, 260, 390].forEach((fx, idx) => {
+        const fy = idx === 1 ? 185 : 230;
+        const r = idx === 1 ? 26 : 22;
+        for (let i = 0; i < 6; i++) {
+          const ang = (i * Math.PI * 2) / 6;
+          ctx.save(); ctx.translate(fx, fy); ctx.rotate(ang);
+          ctx.beginPath(); ctx.arc(r + 14, 0, 16, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.beginPath(); ctx.arc(fx, fy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(fx, fy + r + 14); ctx.lineTo(fx, 475); ctx.stroke();
+      });
+    }
+  }
+
+  function drawLandscapeArt(id) {
+    if (!ctx) return;
+    if (id === 'p1') {
+      ctx.beginPath(); ctx.arc(405, 115, 48, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(30, 340); ctx.lineTo(175, 165); ctx.lineTo(310, 340); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(220, 340); ctx.lineTo(355, 200); ctx.lineTo(490, 340); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 340); ctx.quadraticCurveTo(260, 315, 520, 340); ctx.lineTo(520, 520); ctx.lineTo(0, 520); ctx.closePath(); ctx.stroke();
+      [120, 260, 400].forEach(fx => { ctx.beginPath(); ctx.arc(fx, 415, 24, 0, Math.PI * 2); ctx.stroke(); });
+    } else {
+      [215, 182, 149, 116].forEach(r => { ctx.beginPath(); ctx.arc(260, 360, r, Math.PI, 0); ctx.stroke(); });
+      ctx.beginPath(); ctx.moveTo(0, 360); ctx.lineTo(520, 360); ctx.lineTo(520, 520); ctx.lineTo(0, 520); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(95, 345, 56, 26, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(425, 345, 56, 26, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  function drawDesign(id) {
+    if (!ctx || !canvas) return;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#2a2436';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (id === 'm1') drawMandalaArt(12);
+    else if (id === 'm2') drawMandalaArt(8);
+    else if (id === 'a1' || id === 'a2') drawAnimalArt(id);
+    else if (id === 'b1' || id === 'b2') drawBeachArt(id);
+    else if (id === 'f1' || id === 'f2') drawFlowerArt(id);
+    else drawLandscapeArt(id);
+  }
+
+  function pushUndo() {
+    if (!ctx || !canvas) return;
+    undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (undoStack.length > 18) undoStack.shift();
+  }
+
+  function hexToRgba(hex) {
+    const clean = hex.replace('#', '');
+    return [parseInt(clean.slice(0, 2), 16), parseInt(clean.slice(2, 4), 16), parseInt(clean.slice(4, 6), 16), 255];
+  }
+
+  function floodFill(startX, startY, fillHex) {
+    if (!ctx || !canvas) return;
+    const w = canvas.width, h = canvas.height;
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    const sx = Math.floor(startX), sy = Math.floor(startY);
+    if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
+    const idx0 = (sy * w + sx) * 4;
+    const tr = d[idx0], tg = d[idx0 + 1], tb = d[idx0 + 2], ta = d[idx0 + 3];
+    const [fr, fg, fb, fa] = hexToRgba(fillHex);
+    if (tr === fr && tg === fg && tb === fb && ta === fa) return;
+    if (tr < 75 && tg < 75 && tb < 85) return;
+    const tol = 36;
+    const match = idx => Math.abs(d[idx] - tr) <= tol && Math.abs(d[idx + 1] - tg) <= tol && Math.abs(d[idx + 2] - tb) <= tol && Math.abs(d[idx + 3] - ta) <= tol;
+    const seen = new Uint8Array(w * h);
+    const stack = [sx, sy];
+    seen[sy * w + sx] = 1;
+    while (stack.length) {
+      const y = stack.pop(), x = stack.pop(), p = (y * w + x) * 4;
+      d[p] = fr; d[p + 1] = fg; d[p + 2] = fb; d[p + 3] = fa;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        if (nx >= 0 && ny >= 0 && nx < w && ny < h) {
+          const nKey = ny * w + nx;
+          if (!seen[nKey] && match(nKey * 4)) { seen[nKey] = 1; stack.push(nx, ny); }
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function getCanvasPos(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    return { x: ((clientX - rect.left) / rect.width) * canvas.width, y: ((clientY - rect.top) / rect.height) * canvas.height };
+  }
+
+  function initArt() {
+    if (!ctx || !canvas) return;
+    buildPalette();
+    renderDesignButtons();
+    if (data.mandalaImage) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        undoStack = [];
+      };
+      img.src = data.mandalaImage;
+    } else {
+      drawDesign(activeDesignId);
+      undoStack = [];
+    }
+  }
+
+  document.querySelectorAll('#styleFilter button').forEach(btn => {
+    btn.onclick = () => {
+      activeStyle = btn.dataset.style;
+      document.querySelectorAll('#styleFilter button').forEach(b => b.classList.remove('active-tool'));
+      btn.classList.add('active-tool');
+      const first = (ART_DESIGNS[activeStyle] || ART_DESIGNS.mandala)[0];
+      activeDesignId = first.id;
+      renderDesignButtons();
+      pushUndo();
+      drawDesign(activeDesignId);
+      if (canvas) data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
+      changed();
+    };
+  });
+
+  if (canvas && ctx) {
+    canvas.addEventListener('pointerdown', ev => {
+      const pos = getCanvasPos(ev);
+      pushUndo();
+      if (activeTool === 'fill') {
+        floodFill(pos.x, pos.y, activeColor);
+        data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
+        changed();
+        return;
+      }
+      drawing = true;
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = activeTool === 'eraser' ? 22 : 10;
+      ctx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : activeColor;
+      ctx.beginPath(); ctx.moveTo(pos.x, pos.y); ctx.restore();
+    });
+
+    canvas.addEventListener('pointermove', ev => {
+      if (!drawing || activeTool === 'fill') return;
+      const pos = getCanvasPos(ev);
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = activeTool === 'eraser' ? 22 : 10;
+      ctx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : activeColor;
+      ctx.lineTo(pos.x, pos.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pos.x, pos.y); ctx.restore();
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!drawing) return;
+      drawing = false;
+      data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
+      changed();
+    });
+  }
+
+  if ($('toolBrush')) $('toolBrush').onclick = () => setTool('brush');
+  if ($('toolFill')) $('toolFill').onclick = () => setTool('fill');
+  if ($('toolEraser')) $('toolEraser').onclick = () => setTool('eraser');
+  if ($('toolUndo')) $('toolUndo').onclick = () => {
+    if (!undoStack.length || !ctx) return;
+    ctx.putImageData(undoStack.pop(), 0, 0);
+    if (canvas) data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
+    changed();
+  };
+  if ($('toolReset')) $('toolReset').onclick = () => {
+    pushUndo();
+    drawDesign(activeDesignId);
+    data.mandalaImage = '';
+    changed();
+  };
+  if ($('saveArt')) $('saveArt').onclick = async () => {
+    if (canvas) data.mandalaImage = canvas.toDataURL('image/jpeg', 0.82);
+    dirty = true;
+    if (await save()) $('artNotice').textContent = 'Desenho salvo na sua conta.';
+  };
+
+  function buildStickerPicker() {
+    const picker = $('stickerPicker');
+    if (!picker) return;
+    picker.textContent = '';
+    STICKERS_CATALOG.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sticker-choice';
+      btn.innerHTML = `<span class="st-emoji">${item.icon}</span><span>${item.label}</span>`;
+      btn.onclick = () => {
+        if (!Array.isArray(data.stickers)) data.stickers = [];
+        const board = $('stickerBoard');
+        const maxX = Math.max(20, (board?.clientWidth || 300) - 150);
+        const maxY = Math.max(20, (board?.clientHeight || 280) - 70);
+        data.stickers.push({
+          uid: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          icon: item.icon,
+          label: item.label,
+          x: Math.round(18 + Math.random() * maxX),
+          y: Math.round(18 + Math.random() * maxY)
+        });
+        renderStickers();
+        changed();
+      };
+      picker.append(btn);
+    });
+  }
+
+  function renderStickers() {
+    const board = $('stickerBoard');
+    if (!board) return;
+    board.textContent = '';
+    if (!Array.isArray(data.stickers) || !data.stickers.length) {
+      const hint = document.createElement('p');
+      hint.className = 'empty';
+      hint.textContent = 'Toque em qualquer figurinha acima para colar aqui na página.';
+      board.append(hint);
+      return;
+    }
+
+    data.stickers.forEach((st, idx) => {
+      const el = document.createElement('div');
+      el.className = 'placed-sticker';
+      el.style.left = `${st.x}px`;
+      el.style.top = `${st.y}px`;
+
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'st-icon';
+      iconSpan.textContent = st.icon;
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = st.label;
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'st-remove';
+      delBtn.setAttribute('aria-label', 'Remover figurinha');
+      delBtn.textContent = '✕';
+      delBtn.onclick = ev => {
+        ev.stopPropagation();
+        data.stickers.splice(idx, 1);
+        renderStickers();
+        changed();
+      };
+
+      el.append(iconSpan, textSpan, delBtn);
+
+      let dragging = false, offsetX = 0, offsetY = 0;
+      el.addEventListener('pointerdown', ev => {
+        if (ev.target === delBtn) return;
+        dragging = true;
+        const rect = el.getBoundingClientRect();
+        offsetX = ev.clientX - rect.left;
+        offsetY = ev.clientY - rect.top;
+        el.setPointerCapture(ev.pointerId);
+      });
+
+      el.addEventListener('pointermove', ev => {
+        if (!dragging) return;
+        const bRect = board.getBoundingClientRect();
+        const nx = Math.max(4, Math.min(ev.clientX - bRect.left - offsetX, board.clientWidth - el.offsetWidth - 4));
+        const ny = Math.max(4, Math.min(ev.clientY - bRect.top - offsetY, board.clientHeight - el.offsetHeight - 4));
+        st.x = Math.round(nx); st.y = Math.round(ny);
+        el.style.left = `${st.x}px`; el.style.top = `${st.y}px`;
+      });
+
+      el.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        dragging = false;
+        changed();
+      });
+
+      board.append(el);
+    });
+  }
+
+  if ($('saveStickers')) $('saveStickers').onclick = async () => {
+    dirty = true;
+    if (await save()) $('stickerNotice').textContent = 'Figurinhas salvas na sua conta.';
+  };
+  if ($('clearStickers')) $('clearStickers').onclick = () => {
+    data.stickers = [];
+    renderStickers();
+    changed();
+  };
+
+  function copyForm() {
+    let day = $('date')?.value;
+    if (!day) return;
+    let e = {};
+    for (const k of fields) e[k] = $(k)?.value || '';
+    e.energy = document.querySelector('input[name=energy]:checked')?.value ?? null;
+    if (fields.some(k => e[k].trim()) || e.energy !== null) data.entries[day] = e;
+    else delete data.entries[day];
+  }
+
+  function copySupport() {
+    sf.forEach(k => { if ($(k)) data.support[k] = $(k).value; });
+    data.support.checks = [...document.querySelectorAll('#checks input:checked')].map(x => x.value);
+  }
+
+  function changed() {
+    dirty = true;
+    status('Alterações não salvas');
+    clearTimeout(timer);
+    timer = setTimeout(save, 600);
+  }
+
+  async function save() {
+    clearTimeout(timer);
+    if (!token) return false;
+    if (writePromise) {
+      await writePromise;
+      if (!dirty) return true;
+    }
+    if (!dirty) return true;
+
+    let snapshot = JSON.stringify({ usuario_id: uid, conteudo: data });
+    dirty = false;
+    status('Salvando...');
+
+    writePromise = (async () => {
+      try {
+        await api('/rest/v1/diarios?on_conflict=usuario_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: snapshot
+        });
+        if (!dirty) status('Salvo na conta');
+        return true;
+      } catch (e) {
+        dirty = true;
+        status('Não salvo — tente novamente');
+        if ($('entryNotice')) $('entryNotice').textContent = e.message;
+        if ($('supportNotice')) $('supportNotice').textContent = e.message;
+        if ($('appearanceNotice')) $('appearanceNotice').textContent = e.message;
+        if ($('artNotice')) $('artNotice').textContent = e.message;
+        if ($('stickerNotice')) $('stickerNotice').textContent = e.message;
+        return false;
+      }
+    })();
+
+    let ok = await writePromise;
+    writePromise = null;
+    if (ok && dirty) return save();
+    return ok;
+  }
+
+  function clearForm() {
+    fields.forEach(k => { if ($(k)) $(k).value = ''; });
+    document.querySelectorAll('input[name=energy]').forEach(x => x.checked = false);
+  }
+
+  function loadEntry(day) {
+    clearForm();
+    let e = data.entries[day];
+    if (!e) return;
+    for (const k of fields) { if ($(k)) $(k).value = typeof e[k] === 'string' ? e[k] : ''; }
+    let r = document.querySelector(`input[name=energy][value="${String(e.energy)}"]`);
+    if (r) r.checked = true;
+  }
+
+  function loadSupport() {
+    for (const k of sf) { if ($(k)) $(k).value = typeof data.support[k] === 'string' ? data.support[k] : ''; }
+    document.querySelectorAll('#checks input').forEach(x => {
+      x.checked = Array.isArray(data.support.checks) && data.support.checks.includes(x.value);
+    });
+  }
+
+  function fmt(s) {
+    let [y, m, d] = s.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function history() {
+    let box = $('historyList');
+    if (!box) return;
+    box.textContent = '';
+    let dates = Object.keys(data.entries).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().reverse();
+    if (!dates.length) {
+      let p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = 'Você ainda não tem registros. Escreva quando sentir vontade.';
+      box.append(p);
+      return;
+    }
+    for (const date of dates) {
+      let e = data.entries[date],
+        row = document.createElement('div'),
+        info = document.createElement('div'),
+        title = document.createElement('strong'),
+        small = document.createElement('span'),
+        btn = document.createElement('button');
+      row.className = 'history-item';
+      small.className = 'small';
+      title.textContent = fmt(date);
+      small.textContent = e.word?.trim()
+        ? `Palavra do dia: “${e.word.trim()}”`
+        : (e.energy != null ? `Energia: ${e.energy}/5` : 'Registro livre');
+      btn.textContent = 'Abrir página';
+      btn.className = 'btn secondary';
+      btn.onclick = () => {
+        $('date').value = date;
+        loadEntry(date);
+        show('diario');
+      };
+      info.append(title, small);
+      row.append(info, btn);
+      box.append(row);
+    }
+  }
+
+  function show(id) {
+    document.querySelectorAll('main .screen').forEach(x => {
+      x.hidden = x.id !== id;
+    });
+    document.querySelectorAll('.nav button').forEach(x => {
+      x.toggleAttribute('aria-current', x.dataset.go === id);
+      if (x.dataset.go === id) x.setAttribute('aria-current', 'page');
+    });
+    if (id === 'historico') history();
+    if (id === 'apoio') loadSupport();
+    if (id === 'aparencia') applyPreferences();
+    if (id === 'pintar') initArt();
+    if (id === 'figurinhas') renderStickers();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      show(el.dataset.go);
+    });
+  });
+
+  if ($('date')) {
+    $('date').value = today();
+    $('date').addEventListener('change', () => {
+      loadEntry($('date').value);
+      if ($('entryNotice')) $('entryNotice').textContent = '';
+    });
+  }
+
+  fields.forEach(k => { if ($(k)) $(k).addEventListener('input', () => { copyForm(); changed(); }); });
+  document.querySelectorAll('input[name=energy]').forEach(x => x.addEventListener('change', () => { copyForm(); changed(); }));
+  if ($('clearEnergy')) $('clearEnergy').onclick = () => {
+    document.querySelectorAll('input[name=energy]').forEach(x => x.checked = false);
+    copyForm();
+    changed();
+  };
+
+  if ($('saveEntry')) $('saveEntry').onclick = async () => {
+    copyForm();
+    dirty = true;
+    if (await save()) $('entryNotice').textContent = 'Registro guardado com carinho na sua conta.';
+  };
+
+  sf.forEach(k => { if ($(k)) $(k).addEventListener('input', () => { copySupport(); changed(); }); });
+  document.querySelectorAll('#checks input').forEach(x => x.addEventListener('change', () => { copySupport(); changed(); }));
+  if ($('saveSupport')) $('saveSupport').onclick = async () => {
+    copySupport();
+    dirty = true;
+    if (await save()) $('supportNotice').textContent = 'Mapa de apoio salvo na sua conta.';
+  };
+
+  document.querySelectorAll('#bgSwatches .swatch').forEach(btn => {
+    btn.onclick = () => {
+      data.prefs.bgTheme = btn.dataset.bgTheme;
+      data.prefs.bgImage = '';
+      applyPreferences();
+      changed();
+    };
+  });
+
+  if ($('bgUpload')) $('bgUpload').onchange = async ev => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      data.prefs.bgImage = await compressImage(file, 1440, 0.75);
+      applyPreferences();
+      changed();
+      $('appearanceNotice').textContent = 'Imagem de fundo aplicada.';
+    } catch {
+      $('appearanceNotice').textContent = 'Não foi possível carregar essa imagem.';
+    }
+  };
+
+  if ($('clearBgImg')) $('clearBgImg').onclick = () => {
+    data.prefs.bgImage = '';
+    applyPreferences();
+    changed();
+  };
+
+  document.querySelectorAll('#coverSwatches .swatch').forEach(btn => {
+    btn.onclick = () => {
+      data.prefs.coverPreset = btn.dataset.coverPreset;
+      data.prefs.coverImage = '';
+      applyPreferences();
+      changed();
+    };
+  });
+
+  if ($('coverUpload')) $('coverUpload').onchange = async ev => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      data.prefs.coverImage = await compressImage(file, 1200, 0.8);
+      applyPreferences();
+      changed();
+      $('appearanceNotice').textContent = 'Foto de capa aplicada.';
+    } catch {
+      $('appearanceNotice').textContent = 'Não foi possível carregar essa foto.';
+    }
+  };
+
+  if ($('clearCoverImg')) $('clearCoverImg').onclick = () => {
+    data.prefs.coverImage = '';
+    applyPreferences();
+    changed();
+  };
+
+  if ($('customCoverTitle')) $('customCoverTitle').oninput = () => {
+    data.prefs.coverTitle = $('customCoverTitle').value;
+    applyPreferences();
+    changed();
+  };
+
+  if ($('customCoverQuote')) $('customCoverQuote').oninput = () => {
+    data.prefs.coverQuote = $('customCoverQuote').value;
+    applyPreferences();
+    changed();
+  };
+
+  if ($('saveAppearance')) $('saveAppearance').onclick = async () => {
+    dirty = true;
+    if (await save()) $('appearanceNotice').textContent = 'Capa e fundo salvos na sua conta.';
+  };
+
+  if ($('newToday')) $('newToday').onclick = () => {
+    $('date').value = today();
+    loadEntry($('date').value);
+    show('diario');
+  };
+
+  if ($('export')) $('export').onclick = () => {
+    let blob = new Blob([JSON.stringify({ format: 'um-espaco-seu', version: 6, data }, null, 2)], { type: 'application/json' });
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'meu-diario-copia.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('backupNotice').textContent = 'Cópia baixada; ela não é criptografada.';
+  };
+
+  if ($('deleteAll')) $('deleteAll').onclick = async () => {
+    if (!confirm('Apagar todos os registros, desenhos, figurinhas e o mapa da sua conta?')) return;
+    clearTimeout(timer);
+    if (writePromise) await writePromise;
+    try {
+      await api('/rest/v1/diarios?usuario_id=eq.' + encodeURIComponent(uid), { method: 'DELETE' });
+      data = { entries: {}, support: {}, prefs: { bgTheme: 'alegre' }, mandalaImage: '', stickers: [] };
+      dirty = false;
+      clearForm();
+      loadSupport();
+      applyPreferences();
+      drawDesign(activeDesignId);
+      renderStickers();
+      $('deleteNotice').textContent = 'Registros apagados.';
+      status('Registros apagados');
+    } catch (e) {
+      $('deleteNotice').textContent = e.message;
+    }
+  };
+
+  async function performLogin(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const emailVal = ($('email')?.value || '').trim();
+    const passVal = $('password')?.value || '';
+    if (!emailVal || !passVal) {
+      if ($('loginNotice')) $('loginNotice').textContent = 'Preencha seu e-mail e sua senha.';
+      return;
+    }
+    if ($('loginNotice')) $('loginNotice').textContent = '';
+    if ($('loginBtn')) {
+      $('loginBtn').disabled = true;
+      $('loginBtn').textContent = 'Entrando...';
+    }
+    const chosenLoginTheme = data.prefs?.bgTheme || 'alegre';
+
+    try {
+      let response = await fetch(BASE + '/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailVal, password: passVal }),
+        cache: 'no-store'
+      });
+      let session = null;
+      try { session = await response.json(); } catch {}
+
+      if (!response.ok || !session?.access_token || !session?.user?.id) {
+        throw Error(session?.error_description || session?.msg || 'Não foi possível entrar. Verifique seu e-mail e senha.');
+      }
+
+      token = session.access_token;
+      uid = session.user.id;
+      expires = Date.now() + (session.expires_in || 3600) * 1000;
+
+      let existing = null;
+      try {
+        let r = await api('/rest/v1/diarios?select=conteudo&usuario_id=eq.' + encodeURIComponent(uid));
+        let rows = await r.json();
+        if (Array.isArray(rows) && rows[0]?.conteudo) existing = rows[0].conteudo;
+      } catch {}
+
+      data = existing && typeof existing === 'object'
+        ? {
+            entries: existing.entries && typeof existing.entries === 'object' ? existing.entries : {},
+            support: existing.support && typeof existing.support === 'object' ? existing.support : {},
+            prefs: { bgTheme: chosenLoginTheme, ...(existing.prefs && typeof existing.prefs === 'object' ? existing.prefs : {}) },
+            mandalaImage: typeof existing.mandalaImage === 'string' ? existing.mandalaImage : '',
+            stickers: Array.isArray(existing.stickers) ? existing.stickers : []
+          }
+        : { entries: {}, support: {}, prefs: { bgTheme: chosenLoginTheme }, mandalaImage: '', stickers: [] };
+
+      dirty = false;
+      if ($('password')) $('password').value = '';
+      if ($('loginScreen')) $('loginScreen').hidden = true;
+      if ($('app')) $('app').hidden = false;
+
+      try { buildStickerPicker(); } catch {}
+      try { setupVoiceFeatures(); } catch {}
+      try { loadEntry($('date')?.value || today()); } catch {}
+      try { applyPreferences(); } catch {}
+      try { initArt(); } catch {}
+      try { renderStickers(); } catch {}
+
+      status('Conectado à conta');
+      show('inicio');
+    } catch (e) {
+      token = null;
+      uid = null;
+      if ($('loginNotice')) $('loginNotice').textContent = e.message || 'Não foi possível conectar. Confira sua internet.';
+    } finally {
+      if ($('loginBtn')) {
+        $('loginBtn').disabled = false;
+        $('loginBtn').textContent = 'Entrar no meu espaço →';
+      }
+    }
+  }
+
+  if ($('loginForm')) {
+    $('loginForm').addEventListener('submit', performLogin);
+  }
+  if ($('loginBtn')) {
+    $('loginBtn').addEventListener('click', ev => {
+      if ($('loginForm') && $('loginForm').checkValidity && !$('loginForm').checkValidity()) return;
+      performLogin(ev);
+    });
+  }
+
+  if ($('signOut')) $('signOut').onclick = async () => {
+    clearTimeout(timer);
+    if ((dirty || writePromise) && !(await save())) {
+      if (!confirm('Existem alterações não salvas. Sair mesmo assim?')) return;
+    }
+    token = null;
+    uid = null;
+    data = { entries: {}, support: {}, prefs: { bgTheme: 'alegre' }, mandalaImage: '', stickers: [] };
+    dirty = false;
+    clearForm();
+    loadSupport();
+    applyPreferences();
+    if ($('app')) $('app').hidden = true;
+    if ($('loginScreen')) $('loginScreen').hidden = false;
+    if ($('loginNotice')) $('loginNotice').textContent = 'Você saiu da conta.';
+    window.scrollTo(0, 0);
+  };
+
+  window.addEventListener('beforeunload', e => {
+    if (dirty || writePromise) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+})();
+</script>
+</body>
+</html>
